@@ -212,6 +212,24 @@ window.PHARM_LESSONS = [
     status: "ready"
   },
   {
+    no: 22,
+    category: "core",
+    href: "lessons/core/22.html",
+    title: "폐렴 (Pneumonia)",
+    desc: "\"열이 없으니 폐렴이 아니다\"를 넘어, 폐포가 삼출물로 차는 과정 → V/Q mismatch·shunt와 저산소증 → CAP·HAP·VAP와 HCAP 폐기 → 흡인성 폐렴 vs pneumonitis → 배양·감수성·colonization → empiric → de-escalation → β-lactam·macrolide·FQ·광범위 항생제의 범위와 빈틈, cefepime 신경독성·daptomycin까지 요양병원 약사의 처방 검토.",
+    tags: ["V/Q mismatch·저산소", "CAP vs HAP", "흡인성 폐렴", "배양·AST·de-escalation", "항균범위와 빈틈"],
+    status: "ready"
+  },
+  {
+    no: 23,
+    category: "core",
+    href: "lessons/core/23.html",
+    title: "알레르기비염 (Allergic Rhinitis)",
+    desc: "알레르기 면역학 입문. 면역관용 → 감작(Th2·IL-4/13·IgE class switching·FcεRI) → 재노출 시 IgE cross-linking과 탈과립 → early vs late phase → \"항히스타민제를 먹어도 코가 막히는\" 이유와 비강 스테로이드 · 분무 방향 · montelukast의 boxed warning · specific IgE 양성 ≠ 알레르기 · 면역치료 · 비염과 천식을 잇는 type 2 염증까지.",
+    tags: ["IgE·mast cell", "early vs late phase", "항히스타민 vs 비강 스테로이드", "감작 ≠ 알레르기", "면역치료·type 2"],
+    status: "ready"
+  },
+  {
     no: 7,
     category: "everyday",
     href: "lessons/everyday/07.html",

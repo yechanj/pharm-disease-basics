@@ -1026,6 +1026,36 @@
     initOrganTL();
     initDrugMap();
     initFaq();
+    // Core 23 · 알레르기비염
+    initArhTol();
+    initArhSens();
+    initArhMast();
+    initArhHis();
+    initArhPhase();
+    initArhIrr();
+    initArhAria();
+    initArhTest();
+    initArhAir();
+    initArhDrug();
+    initArhSpray();
+    initArhAra();
+    initArhAit();
+    initArhT2();
+    initArhDetect();
+    // Core 22 · 폐렴
+    initPnaAlv();
+    initPnaVq();
+    initPnaRisk();
+    initPnaSwal();
+    initPnaCxr();
+    initPnaCurb();
+    initPnaAst();
+    initPnaDeesc();
+    initPnaBlase();
+    initPnaCover();
+    initPnaStab();
+    initPnaPk();
+    initPnaDetect();
     // Core 21 · 인플루엔자
     initIfzVirus();
     initIfzLife();
@@ -3644,6 +3674,604 @@
 
 
   /* ===========  Core 13 · 소화성궤양 인터랙션  =========== */
+
+  /* =====================================================================
+     Core 23 · 알레르기비염  (cst__ 공용 UI · cirSeg/cirBars/cldCardQuiz 재사용 + arh__ 전용)
+     ===================================================================== */
+
+  /* ---------- Viz 1 · Tolerance vs Allergy ---------- */
+  function initArhTol() {
+    var root = document.querySelector("[data-arhtol]");
+    if (!root) return;
+    var C = {
+      tol: [["🌼 꽃가루 노출", "🛡️ 면역관용 (조절 T세포)", "🙂 의미 있는 염증 없음"], "ok", "<b>면역관용</b> — 해롭지 않은 단백으로 판단하고 강한 반응을 하지 않습니다."],
+      all: [["🌼 꽃가루 노출", "⚔️ 알레르겐 특이 반응 (Th2 · IgE)", "💥 Mast cell 활성", "🤧 재채기 · 콧물 · 가려움"], "bad", "<b>알레르기</b> — 같은 꽃가루인데 이 사람의 면역계는 \"위험\"으로 기억하고 반응합니다. 물질보다 <b>숙주의 반응</b>이 문제입니다."]
+    };
+    cirSeg(root, "data-m", function (k) {
+      cstEl(root, "chain").innerHTML = C[k][0].map(function (s) { return "<span>" + s + "</span>"; }).join("");
+      cstEl(root, "chain").className = "arh__chain is-" + k;
+      cstOut(cstEl(root, "out"), C[k][2], C[k][1]);
+    });
+    root.querySelector("[data-m='tol']").click();
+  }
+
+  /* ---------- Viz 2 · Sensitization ---------- */
+  function initArhSens() {
+    var root = document.querySelector("[data-arhsens]");
+    if (!root) return;
+    var step = -1;
+    var MSG = [
+      "진드기 단백이 비점막 상피에 닿습니다. 상피는 TSLP · IL-25 · IL-33 같은 경보 신호를 낼 수 있습니다.",
+      "<b>Dendritic cell</b>이 알레르겐을 잡아 처리하고 림프절로 가 T cell에게 보여줍니다.",
+      "T cell이 <b>Th2</b>로 기울어 IL-4 · IL-13(·IL-5)을 냅니다.",
+      "IL-4/IL-13 신호로 B cell이 항체 종류를 바꿉니다 → <b>이 알레르겐을 인식하는 IgE</b>.",
+      "IgE의 꼬리(Fc)가 mast cell의 <b>FcεRI</b>에 결합 — 표면에 Y자가 줄지어 섰지만 <b>과립은 아직 그대로</b>. 증상 없음, 준비 완료."
+    ];
+    function render() {
+      root.querySelectorAll("[data-step]").forEach(function (s) {
+        var n = +s.getAttribute("data-step");
+        s.classList.toggle("on", n <= step);
+        s.classList.toggle("cur", n === step);
+      });
+      cstEl(root, "mast").classList.toggle("is-armed", step >= 4);
+      cstEl(root, "ms").textContent = step >= 4 ? "IgE 장착 · 탈과립 없음" : "과립 보관 중";
+      cstOut(cstEl(root, "out"), step < 0 ? "버튼을 눌러 감작을 따라가 보세요." : MSG[step], step >= 4 ? "mid" : "");
+    }
+    root.querySelectorAll("[data-act]").forEach(function (b) {
+      b.addEventListener("click", function () { step = b.getAttribute("data-act") === "next" ? Math.min(4, step + 1) : -1; render(); });
+    });
+    render();
+  }
+
+  /* ---------- Viz 3 · Mast Cell Degranulation ---------- */
+  function initArhMast() {
+    var root = document.querySelector("[data-arhmast]");
+    if (!root) return;
+    var exposed = false, ah = false, ahBtn = root.querySelector("[data-act='ah']"), exBtn = root.querySelector("[data-act='expose']");
+    function render() {
+      cstEl(root, "mast").className = "arh__mast is-armed" + (exposed ? " is-degran" : "");
+      cstEl(root, "ms").textContent = exposed ? "Cross-linking → 탈과립!" : "감작됨 · 대기 중";
+      root.querySelectorAll("[data-med]").forEach(function (m) {
+        m.classList.toggle("on", exposed);
+        m.classList.toggle("is-block", exposed && ah && m.getAttribute("data-med") === "his");
+      });
+      var out = cstEl(root, "out");
+      if (!exposed) cstOut(out, ah ? "항히스타민제를 미리 먹어도 탈과립 자체는 일어납니다 — 노출시켜 보세요." : "감작된 mast cell입니다. 알레르겐에 노출시켜 보세요.");
+      else if (ah) cstOut(out, "💊 <b>H1 항히스타민제</b> — histamine이 H1에 작용하는 경로만 줄었습니다(가려움·재채기·콧물 ↓). <b>Leukotriene과 cytokine 경로는 그대로</b> → 코막힘·late phase가 남습니다.", "mid");
+      else cstOut(out, "🌫️ 알레르겐이 인접 IgE를 연결 → <b>탈과립</b>: 저장된 histamine이 즉시, leukotriene은 새로 만들어지고, cytokine은 다른 세포를 부릅니다.", "bad");
+    }
+    exBtn.addEventListener("click", function () { exposed = true; exBtn.classList.add("on"); render(); });
+    ahBtn.addEventListener("click", function () { ah = !ah; ahBtn.classList.toggle("on", ah); render(); });
+    root.querySelector("[data-act='reset']").addEventListener("click", function () { exposed = false; ah = false; exBtn.classList.remove("on"); ahBtn.classList.remove("on"); render(); });
+    render();
+  }
+
+  /* ---------- Viz 4 · One Mediator, Many Symptoms ---------- */
+  function initArhHis() {
+    var root = document.querySelector("[data-arhhis]");
+    if (!root) return;
+    var S = {
+      itch: ["ok", "🤚 <b>가려움</b> — histamine → <b>감각신경</b> 자극. 눈에서도 같은 원리로 가려움. 항히스타민제가 잘 듣는 증상."],
+      sneeze: ["ok", "🤧 <b>재채기</b> — histamine 등 → 비강 감각신경 → <b>재채기 반사</b>. 알레르기비염의 연속 재채기."],
+      rhin: ["ok", "💧 <b>콧물</b> — 혈관 투과성 ↑ + <b>신경성 분비샘 분비</b> ↑ → 물 같은 콧물. 항히스타민제로 잘 줄어듭니다."],
+      cong: ["bad", "🚧 <b>코막힘</b> — 혈관 확장 + 투과성 ↑ → 점막 부종. 여기엔 histamine뿐 아니라 <b>leukotriene</b>과 <b>지속 염증세포</b>가 크게 관여 → 항히스타민제만으로 부족한 증상."]
+    };
+    cirSeg(root, "data-s", function (k) { cstOut(cstEl(root, "out"), S[k][1], S[k][0]); });
+  }
+
+  /* ---------- Viz 5 · Early vs Late ---------- */
+  function initArhPhase() {
+    var root = document.querySelector("[data-arhphase]");
+    if (!root) return;
+    var T = ["0", "15분", "30분", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "10h", "12h"];
+    var E = [0, 95, 70, 40, 15, 8, 5, 3, 2, 2, 2, 2, 2], L = [0, 5, 5, 8, 15, 30, 55, 75, 80, 70, 55, 35, 20];
+    var d = {};
+    function update() {
+      var ef = (d.ah ? 0.45 : 1) * (d.incs ? 0.6 : 1), lf = (d.ah ? 0.9 : 1) * (d.incs ? 0.3 : 1);
+      cstEl(root, "chart").innerHTML = T.map(function (t, i) {
+        return "<div class=\"arh__col\"><i class=\"arh__e\" style=\"height:" + Math.round(E[i] * ef) + "%\"></i><i class=\"arh__l\" style=\"height:" + Math.round(L[i] * lf) + "%\"></i><em>" + t + "</em></div>";
+      }).join("");
+      var msg, tone;
+      if (d.ah && d.incs) { msg = "둘 다 — early는 항히스타민제가, 지속 염증(late)은 INCS가 맡습니다."; tone = "ok"; }
+      else if (d.ah) { msg = "💊 <b>항히스타민제</b> — histamine 주도의 <b>early</b> 봉우리가 낮아졌지만 <b>late</b>(호산구·지속 코막힘)는 거의 그대로."; tone = "mid"; }
+      else if (d.incs) { msg = "🌬️ <b>비강 스테로이드(규칙적 사용)</b> — 세포 동원과 지속 염증을 줄여 <b>late</b>가 크게 낮아지고 early도 줄어듭니다."; tone = "ok"; }
+      else { msg = "노출 직후 수분 안에 <b>early</b>(가려움·재채기·콧물), 수 시간 뒤 <b>late</b>(호산구 동원 · 지속 코막힘)."; tone = ""; }
+      cstOut(cstEl(root, "out"), msg, tone);
+    }
+    root.querySelectorAll("[data-drug]").forEach(function (b) {
+      b.addEventListener("click", function () { var k = b.getAttribute("data-drug"); d[k] = !d[k]; b.classList.toggle("on", d[k]); update(); });
+    });
+    update();
+  }
+
+  /* ---------- Viz 6 · Allergen vs Irritant ---------- */
+  function initArhIrr() {
+    var root = document.querySelector("[data-arhirr]");
+    if (!root) return;
+    cldCardQuiz(root, { allergen: "알레르겐 (IgE)", irritant: "비특이적 자극" }, " — 자극물질은 알레르기비염을 악화시키거나 비알레르기비염을 만듭니다.", "arh");
+  }
+
+  /* ---------- Viz 7 · ARIA Matrix ---------- */
+  function initArhAria() {
+    var root = document.querySelector("[data-arharia]");
+    if (!root) return;
+    var f = "int";
+    function update() {
+      var sev = root.querySelectorAll("[data-i].on").length > 0;
+      var key = f + "-" + (sev ? "sev" : "mild");
+      root.querySelectorAll("[data-cell]").forEach(function (c) { c.classList.toggle("on", c.getAttribute("data-cell") === key); c.textContent = c.getAttribute("data-cell") === key ? "● 이 환자" : ""; });
+      var name = (f === "int" ? "Intermittent" : "Persistent") + " · " + (sev ? "Moderate–severe" : "Mild");
+      cstOut(cstEl(root, "out"), "<b>" + name + "</b> — " + (sev ? "수면·일상·업무·학업 중 하나라도 방해받으면 중등도 이상." : "증상은 있지만 생활에 의미 있는 지장은 없음.") + (f === "per" && sev ? " 규칙적인 항염증 치료(INCS 등)의 필요성이 큰 그룹입니다." : ""), sev ? "bad" : "ok");
+    }
+    cirSeg(root, "data-f", function (k) { f = k; update(); });
+    root.querySelectorAll("[data-i]").forEach(function (b) { b.addEventListener("click", function () { b.classList.toggle("on"); update(); }); });
+    update();
+  }
+
+  /* ---------- Viz 8 · Allergy Test Interpreter ---------- */
+  function initArhTest() {
+    var root = document.querySelector("[data-arhtest]");
+    if (!root) return;
+    var PT = {
+      a: ["rel", "진드기 IgE 양성 + <b>침구 정리 때 증상</b> → 감작과 노출·증상이 맞아떨어짐 = <b>임상적으로 의미 있는 알레르기</b> 가능."],
+      b: ["sens", "고양이 IgE 양성이지만 <b>노출해도 증상 없음</b> → 감작 · 임상적 의미 불확실. 검사만으로 환경 제한을 권하지 않습니다."],
+      c: ["non", "감작 음성 + 향수·찬 공기에 콧물 → <b>비알레르기비염</b> 등 감별 (드물게 국소 알레르기비염도)."]
+    };
+    var cur = null, opts = cstEl(root, "opts");
+    root.querySelectorAll("[data-pt]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        root.querySelectorAll("[data-pt]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        cur = b.getAttribute("data-pt");
+        opts.style.display = "flex";
+        opts.querySelectorAll(".cst__chip").forEach(function (x) { x.classList.remove("on"); });
+        cstOut(cstEl(root, "out"), "해석을 선택하세요.");
+      });
+    });
+    opts.querySelectorAll("[data-v]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (!cur) return;
+        opts.querySelectorAll(".cst__chip").forEach(function (x) { x.classList.toggle("on", x === b); });
+        var ok = b.getAttribute("data-v") === PT[cur][0];
+        cstOut(cstEl(root, "out"), (ok ? "✅ " : "❌ ") + PT[cur][1], ok ? "ok" : "bad");
+      });
+    });
+  }
+
+  /* ---------- Viz 9 · United Airway ---------- */
+  function initArhAir() {
+    var root = document.querySelector("[data-arhair]");
+    if (!root) return;
+    var Z = {
+      nose: ["ok", "👃 <b>비점막 염증</b> → 콧물 · 재채기 · 코막힘 = 알레르기비염. 치료의 중심: <b>비강 스테로이드</b>."],
+      common: ["mid", "🔗 <b>공통 경로</b> — IgE · mast cell · histamine · CysLT · Th2 · IL-4/IL-5/IL-13 · eosinophil. 그래서 montelukast·omalizumab 같은 약이 두 질환에 걸쳐 언급됩니다."],
+      lung: ["bad", "🫁 <b>기관지 염증 + 기도 과민성 + 기관지 수축</b> → 쌕쌕거림 · 호흡곤란 = 알레르기 천식. 치료의 중심: <b>흡입 스테로이드</b> — 비강 스테로이드가 대신하지 않습니다."]
+    };
+    cirSeg(root, "data-z", function (k) { cstOut(cstEl(root, "out"), Z[k][1], Z[k][0]); });
+  }
+
+  /* ---------- Viz 12 · Rhinitis Drug Target Map ---------- */
+  function initArhDrug() {
+    var root = document.querySelector("[data-arhdrug]");
+    if (!root) return;
+    var D = {
+      oah: [["h1"], [75, 80, 35], "<b>경구 항히스타민제</b> — H1 · 콧물·재채기·가려움에 좋고 코막힘은 제한적. 편리. 성분별: 신기능(cetirizine) · 과일주스(fexofenadine) · 공복(bilastine)."],
+      inah: [["h1"], [75, 80, 55], "<b>비강 항히스타민제</b> (azelastine · olopatadine) — 비점막에 직접, <b>빠른 시작</b>, 코막힘에도 도움. 쓴맛·졸림."],
+      incs: [["gr"], [80, 80, 85], "<b>비강 스테로이드</b> — glucocorticoid 수용체 → 염증 전반. <b>코막힘 포함 전반적 조절의 중심</b>. 규칙적 사용 · 바깥쪽 분무 · 코피 · CYP3A4 억제제."],
+      combo: [["h1", "gr"], [88, 88, 90], "<b>INAH + INCS 복합제</b> — 빠른 histamine 조절 + 지속 염증 조절. INCS 단독으로 부족하거나 빠른 조절이 필요할 때."],
+      ltra: [["cyslt"], [40, 35, 40], "<b>Montelukast</b> — CysLT1 길항. 일부 효과, 천식 동반 등 선택적. <b>신경정신계 이상반응</b> 확인."],
+      dec: [["vessel"], [10, 5, 90], "<b>비충혈제거제</b> — 혈관수축 → 코막힘만 <b>빠르게</b>. 염증 해결 X · 단기간만 (분무: 반동성 / 경구: 혈압·요폐)."],
+      ipr: [["gland"], [85, 10, 10], "<b>비강 ipratropium</b> — 분비샘 무스카린 차단 → <b>물 콧물</b>에 특화. 코막힘·재채기엔 제한."],
+      cro: [["mast"], [45, 45, 35], "<b>Cromolyn</b> — mast cell 매개물질 방출 억제. <b>노출 전·규칙적</b>, 하루 여러 번. INCS보다 효과 제한."]
+    };
+    root.querySelectorAll("[data-dr]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var d = D[b.getAttribute("data-dr")];
+        root.querySelectorAll("[data-dr]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        root.querySelectorAll("[data-t]").forEach(function (t) { t.classList.toggle("on", d[0].indexOf(t.getAttribute("data-t")) >= 0); });
+        cirBars(root, ["rh", "sn", "co"], d[1]);
+        cstOut(cstEl(root, "out"), d[2]);
+      });
+    });
+  }
+
+  /* ---------- Viz 10 · Nasal Spray Technique ---------- */
+  function initArhSpray() {
+    var root = document.querySelector("[data-arhspray]");
+    if (!root) return;
+    var dir = "lateral", inh = "gentle";
+    function update() {
+      cstEl(root, "nose").className = "arh__nose is-" + dir + " is-" + inh;
+      var msg, tone;
+      if (dir === "septum") { msg = "❌ <b>비중격 방향</b> — 혈관이 많은 비중격에 반복해서 닿아 자극 · 점막 손상 · <b>코피</b>. 드물게 비중격 손상."; tone = "bad"; }
+      else if (inh === "strong") { msg = "⚠️ 방향은 좋지만 <b>세게 들이마시면</b> 약이 목으로 넘어가 비점막에 덜 남고 쓴맛(INAH)·불편감이 커집니다."; tone = "mid"; }
+      else { msg = "✅ <b>바깥쪽 벽 + 부드러운 흡입</b> — 약이 비점막에 고르게 퍼지고 비중격 자극은 줄어듭니다."; tone = "ok"; }
+      cstOut(cstEl(root, "out"), msg, tone);
+    }
+    cirSeg(root, "data-dir", function (k) { dir = k; update(); });
+    cirSeg(root, "data-inh", function (k) { inh = k; update(); });
+    update();
+  }
+
+  /* ---------- Viz 11 · Arachidonic Acid Pathway ---------- */
+  function initArhAra() {
+    var root = document.querySelector("[data-arhara]");
+    if (!root) return;
+    var D = {
+      nsaid: [["cox", "pg"], "mid", "<b>NSAID</b> — <b>COX</b>를 막아 prostaglandin ↓(통증·열 ↓, 위점막 보호도 ↓). Leukotriene 갈래는 막지 않습니다. 일부 환자(<b>아스피린 악화 호흡기질환</b>)에서는 COX 억제가 LT 쪽 흐름 증가와 연관되어 비염·천식이 악화될 수 있습니다 — 천식 강의에서."],
+      mlk: [["rec"], "ok", "<b>Montelukast</b> — leukotriene <b>합성은 그대로</b>, 마지막 <b>CysLT1 수용체</b>만 막습니다 → 점막 부종·기관지 수축 신호 ↓."]
+    };
+    root.querySelectorAll("[data-d]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var d = D[b.getAttribute("data-d")];
+        root.querySelectorAll("[data-d]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        root.querySelectorAll("[data-n]").forEach(function (n) { n.classList.toggle("is-block", d[0].indexOf(n.getAttribute("data-n")) >= 0); });
+        cstOut(cstEl(root, "out"), d[2], d[1]);
+      });
+    });
+  }
+
+  /* ---------- Viz 13 · Immunotherapy ---------- */
+  function initArhAit() {
+    var root = document.querySelector("[data-arhait]");
+    if (!root) return;
+    var M = {
+      before: ["", [15, 90, 90], "bad", "<b>면역치료 전</b> — 알레르겐이 곧장 mast cell 표면 IgE에 붙어 cross-linking → 강한 반응."],
+      after: ["🛡️ IgG4", [80, 35, 35], "ok", "<b>성공적인 면역치료 후</b> — 조절 T세포 ↑(IL-10·TGF-β) + <b>IgG4 blocking antibody</b>가 알레르겐을 먼저 붙잡고 + 효과세포 반응성 ↓ → 반응이 약해집니다. IgE가 사라진 것은 아닙니다."]
+    };
+    cirSeg(root, "data-m", function (k) {
+      var d = M[k];
+      cstEl(root, "blk").textContent = d[0];
+      cstEl(root, "ait").classList.toggle("is-after", k === "after");
+      cirBars(root, ["treg", "mc", "sym"], d[1]);
+      cstOut(cstEl(root, "out"), d[3], d[2]);
+    });
+    root.querySelector("[data-m='before']").click();
+  }
+
+  /* ---------- Viz 14 · Type 2 Master Map ---------- */
+  function initArhT2() {
+    var root = document.querySelector("[data-arht2]");
+    if (!root) return;
+    var K = {
+      epi: "<b>상피세포</b> — 알레르겐·자극에 손상되면 경보 신호를 내는 출발점. 장벽이 약하면 감작이 쉬워집니다(아토피피부염과 연결).",
+      tslp: "<b>TSLP · IL-25 · IL-33</b> — 상피의 \"alarmin\". Th2와 ILC2를 깨웁니다. (TSLP는 천식 생물학제제 tezepelumab의 표적)",
+      dc: "<b>Dendritic cell</b> — 알레르겐을 처리해 T cell에 제시 → Th2 방향으로.",
+      th2: "<b>Th2 cell</b> — IL-4 · IL-5 · IL-13의 주요 공급원. 알레르겐 특이적.",
+      ilc2: "<b>ILC2</b> — 항원 특이성 없이 alarmin에 반응해 IL-5·IL-13을 내는 선천 림프구. 알레르겐과 무관하게 type 2 염증을 키울 수 있음.",
+      il4: "<b>IL-4 · IL-13</b> — IgE class switching · 점액 · 조직 염증. (IL-4Rα는 dupilumab의 표적)",
+      il5: "<b>IL-5</b> — 호산구의 생성·생존·활성. (mepolizumab · benralizumab의 표적)",
+      b: "<b>B cell → IgE</b> — 알레르겐 특이적 IgE가 mast cell FcεRI에 장착. (IgE는 omalizumab의 표적)",
+      mast: "<b>Mast cell</b> — cross-linking → histamine · leukotriene · cytokine. 항히스타민제·montelukast·cromolyn이 이 출구들을 다룹니다.",
+      eos: "<b>Eosinophil</b> — late phase · 지속 염증 · 상피 손상. INCS가 강하게 줄이는 세포."
+    };
+    root.querySelectorAll("[data-k]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        root.querySelectorAll("[data-k]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        cstOut(cstEl(root, "out"), K[b.getAttribute("data-k")]);
+      });
+    });
+  }
+
+  /* ---------- Viz 15 · Pharmacist Detective ---------- */
+  function initArhDetect() {
+    var root = document.querySelector("[data-arhdetect]");
+    if (!root) return;
+    cldCardQuiz(root, { incs: "염증 조절 평가", rm: "Rhinitis medicamentosa", safety: "항콜린·교감신경 안전성", asthma: "천식 평가", sens: "감작 vs 임상적 알레르기" }, " — 병태생리와 약물 검토를 연결했습니다.", "arh");
+  }
+
+  /* =====================================================================
+     Core 22 · 폐렴  (cst__ 공용 UI · cirSeg/cirBars/cldCardQuiz 재사용 + pna__ 전용)
+     ===================================================================== */
+
+  /* ---------- Viz 1 · Alveolar Gas Exchange → Exudate ---------- */
+  function initPnaAlv() {
+    var root = document.querySelector("[data-pnaalv]");
+    if (!root) return;
+    var range = root.querySelector("input[type=range]");
+    var LBL = ["없음 · 정상", "초기 염증", "삼출물 증가", "대부분 채워짐", "경화 (consolidation)"];
+    var FILL = [0, 20, 45, 70, 92], VENT = [95, 75, 50, 28, 8], O2 = [95, 78, 55, 30, 10];
+    var CELL = {
+      t1: "<b>Type I pneumocyte</b> — 매우 얇은 벽. 산소가 건너는 확산장벽 그 자체입니다. 염증으로 손상되면 교환이 더 어려워집니다.",
+      t2: "<b>Type II pneumocyte</b> — surfactant로 폐포가 쪼그라들지 않게 하고, 손상된 상피를 재생합니다. (Daptomycin이 폐렴에 안 듣는 이유가 바로 이 surfactant)",
+      mac: "<b>Alveolar macrophage</b> — 들어온 미생물을 먹고, 감당이 안 되면 cytokine으로 <b>호중구</b>를 부릅니다. 이 신호가 폐렴 염증의 출발점."
+    };
+    var info = null;
+    function update() {
+      var lv = +range.value;
+      cstEl(root, "lv").textContent = LBL[lv];
+      cstEl(root, "fill").style.height = FILL[lv] + "%";
+      cstEl(root, "cells").textContent = new Array(lv * 2 + 1).join("🟡");
+      cstEl(root, "arrows").textContent = lv >= 4 ? "O₂ ✕" : "O₂ " + new Array(4 - lv + 1).join("→ ");
+      cirBars(root, ["vent", "o2"], [VENT[lv], O2[lv]]);
+      var msg = lv === 0 ? "<b>정상</b> — 폐포는 공기로 차 있고, 얇은 벽을 사이에 두고 산소가 혈액으로 건너갑니다." :
+        lv <= 2 ? "호중구(🟡)가 몰려들고 혈관 투과성 ↑ → 단백 풍부한 액체가 폐포로. 공기 자리가 줄어 <b>환기 ↓</b>." :
+        "폐포가 <b>삼출물·염증세포·잔해</b>로 채워짐 = consolidation. 혈액은 지나가는데 만날 공기가 없습니다 → 다음 섹션의 V/Q mismatch.";
+      cstOut(cstEl(root, "out"), msg + (info ? "<br><br>" + CELL[info] : ""), lv >= 3 ? "bad" : lv ? "mid" : "ok");
+    }
+    range.addEventListener("input", update);
+    root.querySelectorAll("[data-c]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        info = info === b.getAttribute("data-c") ? null : b.getAttribute("data-c");
+        root.querySelectorAll("[data-c]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-c") === info); });
+        update();
+      });
+    });
+    update();
+  }
+
+  /* ---------- Viz 2 · V/Q Mismatch ---------- */
+  function initPnaVq() {
+    var root = document.querySelector("[data-pnavq]");
+    if (!root) return;
+    var btn = root.querySelector("[data-o2]"), on = false;
+    function update() {
+      var v = on ? [99, 94, 62] : [98, 82, 60];
+      ["a", "b", "c"].forEach(function (k, i) {
+        cstEl(root, k).style.width = v[i] + "%";
+        cstEl(root, k + "t").textContent = "혈액 산소화 " + v[i];
+      });
+      if (on) cstOut(cstEl(root, "out"), "🫁 <b>산소 공급</b> — B(low V/Q)는 남은 공기의 산소분압이 올라 크게 개선됩니다. 하지만 C(shunt)는 <b>공기가 들어가지 않으니</b> 산소를 더 줘도 거의 그대로 — 이 혈액이 섞여 전체 SpO₂를 끌어내립니다. 심한 shunt엔 호흡 보조가 필요한 이유.", "mid");
+      else cstOut(cstEl(root, "out"), "A는 정상. B는 공기가 덜 들어가 혈액이 덜 산소화, C는 공기가 거의 없어 혈액이 그대로 지나갑니다(shunt). 세 폐포의 혈액이 <b>섞여서</b> 동맥혈이 됩니다.", "bad");
+    }
+    btn.addEventListener("click", function () { on = !on; btn.classList.toggle("on", on); update(); });
+    update();
+  }
+
+  /* ---------- Viz 3 · CAP vs HAP Risk ---------- */
+  function initPnaRisk() {
+    var root = document.querySelector("[data-pnarisk]");
+    if (!root) return;
+    var onset = "cap", r = {};
+    var ADD = { ivabx: ["MRSA", "녹농균"], mrsa: ["MRSA"], psa: ["녹농균"], struct: ["녹농균"], esbl: ["ESBL 장내세균"] };
+    function update() {
+      var base = ["폐렴구균", "H. influenzae", "비정형균"];
+      if (onset === "hap") base = base.concat(["장내 그람음성균 (원내 내성률)", "S. aureus"]);
+      var extra = [];
+      Object.keys(r).forEach(function (k) { if (r[k] && ADD[k]) ADD[k].forEach(function (b) { if (extra.indexOf(b) < 0) extra.push(b); }); });
+      cstEl(root, "bugs").innerHTML = base.map(function (b) { return "<span>" + b + "</span>"; }).join("") + extra.map(function (b) { return "<span class=\"is-hit\">+ " + b + "</span>"; }).join("");
+      var msg = onset === "cap" ? "<b>CAP 평가</b> — 지역사회 병원체 중심." : "<b>HAP 평가</b> — 의료환경 내성균과 <b>원내 antibiogram</b>을 반영.";
+      if (extra.length) msg += " 환자별 위험요인 때문에 <b>" + extra.join(" · ") + "</b> 커버를 고민해야 합니다 — 그리고 배양으로 확인 후 좁힙니다.";
+      else msg += " 내성균 위험요인이 없다면 \"요양병원이라서\" MRSA·녹농균을 일률적으로 커버하지 않습니다.";
+      if (r.severe) msg += "<br>⚠️ <b>중증</b> — 초기 커버 실패의 대가가 커서 배양을 채취하고 넓게 시작한 뒤 결과로 좁히는 전략이 흔합니다.";
+      cstOut(cstEl(root, "out"), msg, extra.length || r.severe ? "mid" : "ok");
+    }
+    cirSeg(root, "data-on", function (k) { onset = k; update(); });
+    root.querySelectorAll("[data-r]").forEach(function (b) {
+      b.addEventListener("click", function () { var k = b.getAttribute("data-r"); r[k] = !r[k]; b.classList.toggle("on", r[k]); update(); });
+    });
+    update();
+  }
+
+  /* ---------- Viz 4 · Swallowing and Aspiration ---------- */
+  function initPnaSwal() {
+    var root = document.querySelector("[data-pnaswal]");
+    if (!root) return;
+    var F = {
+      dys: "<b>연하장애</b>(뇌졸중·치매·파킨슨) — 삼킴 협응과 후두 폐쇄 타이밍이 어긋나 음식·침이 기도로.",
+      sed: "<b>진정제</b> — 의식과 기도 보호반사 ↓. Benzodiazepine·항정신병약·opioid·1세대 항히스타민.",
+      cough: "<b>약한 기침반사</b> — 들어간 것을 뱉어내지 못함. 감각 저하면 <b>기침 없이 흡인(silent aspiration)</b>.",
+      oral: "<b>나쁜 구강위생</b> — 흡인되는 분비물 속 세균 부담 ↑ → 흡인이 곧 감염으로."
+    };
+    var f = {};
+    function update() {
+      var keys = Object.keys(f).filter(function (k) { return f[k]; });
+      var asp = keys.length > 0;
+      cstEl(root, "throat").classList.toggle("is-asp", asp);
+      cstEl(root, "air").textContent = asp ? "🍚 ↓ ⚠️" : "";
+      if (!asp) cstOut(cstEl(root, "out"), "<b>정상 연하</b> — 협응된 삼킴과 후두 폐쇄로 음식은 식도로. 소량 들어가도 기침·섬모가 제거합니다.", "ok");
+      else cstOut(cstEl(root, "out"), "⚠️ <b>흡인</b> — 방어가 무너진 이유:<br>• " + keys.map(function (k) { return F[k]; }).join("<br>• ") + (keys.length >= 2 ? "<br>위험요인이 겹칠수록 반복됩니다 — 항생제가 고치지 못하는 부분." : ""), keys.length >= 2 ? "bad" : "mid");
+    }
+    root.querySelectorAll("[data-f]").forEach(function (b) {
+      b.addEventListener("click", function () { var k = b.getAttribute("data-f"); f[k] = !f[k]; b.classList.toggle("on", f[k]); update(); });
+    });
+    update();
+  }
+
+  /* ---------- Viz 5 · Chest X-ray Explorer ---------- */
+  function initPnaCxr() {
+    var root = document.querySelector("[data-pnacxr]");
+    if (!root) return;
+    var Z = {
+      normal: ["ok", "<b>정상 폐야</b> — 폐포가 공기로 차 있어 X선이 잘 통과 → <b>검게</b> 보입니다."],
+      rll: ["bad", "<b>우하폐야 음영</b> — 폐포가 삼출물로 채워져 공기가 줄고 조직·액체 밀도 ↑ → <b>하얗게</b>. 침윤(infiltration, 포괄적 표현) · 경화(consolidation, 조밀한 음영) — 둘 다 폐렴에만 특이적이지는 않습니다."],
+      ab: ["mid", "<b>Air bronchogram</b> — 주변 폐포는 삼출물로 하얀데 <b>기관지 안에는 공기가 남아</b> 검은 나뭇가지처럼 보입니다. 병변이 폐포 수준이라는 단서."]
+    };
+    function show(k) {
+      root.querySelectorAll(".cst__chip[data-z]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-z") === k); });
+      cstEl(root, "xr").className = "pna__xray focus-" + k;
+      cstOut(cstEl(root, "out"), Z[k][1], Z[k][0]);
+    }
+    root.querySelectorAll("[data-z]").forEach(function (b) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-z")); });
+    });
+  }
+
+  /* ---------- Viz 6 · CURB-65 ---------- */
+  function initPnaCurb() {
+    var root = document.querySelector("[data-pnacurb]");
+    if (!root) return;
+    function update() {
+      var s = root.querySelectorAll("[data-s].on").length;
+      var w = [];
+      root.querySelectorAll("[data-w].on").forEach(function (x) { w.push(x.getAttribute("data-w")); });
+      cstEl(root, "score").textContent = s + "점";
+      var msg, tone;
+      if (s <= 1) { msg = "<b>저위험</b> — 외래 치료를 고려할 수 있는 점수대."; tone = "ok"; }
+      else if (s === 2) { msg = "<b>중등도</b> — 입원 또는 단기 입원·밀접 관찰 고려."; tone = "mid"; }
+      else { msg = "<b>고위험</b> — 입원, 4–5점은 중환자 치료 평가."; tone = "bad"; }
+      if (w.length) { msg += "<br>⚠️ 점수와 무관하게 입원·중증 평가 사유: <b>" + w.join(" · ") + "</b>"; tone = "bad"; }
+      cstOut(cstEl(root, "out"), msg, tone);
+    }
+    root.querySelectorAll("[data-s], [data-w]").forEach(function (b) {
+      b.addEventListener("click", function () { b.classList.toggle("on"); update(); });
+    });
+    update();
+  }
+
+  /* ---------- Viz 7 · Culture & AST ---------- */
+  function initPnaAst() {
+    var root = document.querySelector("[data-pnaast]");
+    if (!root) return;
+    var K = {
+      site: "<b>감염부위</b> — 폐에 잘 도달하는가? (daptomycin처럼 부위에 따라 무효인 약도)",
+      renal: "<b>신기능</b> — 용량·간격, 신독성(vancomycin)·신경독성(cefepime) 위험",
+      sev: "<b>임상 중증도</b> — 호전 중이면 좁힐 여유가 있다",
+      real: "<b>실제 원인균인가</b> — 객담 오염·colonization이 아닌가",
+      mech: "<b>내성기전</b> — 예: ESBL이면 \"S\"여도 일부 β-lactam을 신중히 해석",
+      spec: "<b>항균범위</b> — S인 약 중 <b>가장 좁고 충분한</b> 약 (여기선 ceftriaxone 쪽)"
+    };
+    var last = null;
+    root.querySelectorAll("[data-k]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.classList.toggle("on");
+        last = b.classList.contains("on") ? b.getAttribute("data-k") : null;
+        var n = root.querySelectorAll("[data-k].on").length;
+        if (n === 6) cstOut(cstEl(root, "out"), "✅ <b>모두 중요합니다.</b> 감수성 표의 S는 출발점일 뿐 — 부위 · 신기능 · 중증도 · 진짜 원인균 · 내성기전 · 범위를 합쳐야 \"meropenem 대신 ceftriaxone\" 같은 결정이 나옵니다.", "ok");
+        else cstOut(cstEl(root, "out"), (last ? K[last] + "<br>" : "") + n + " / 6 선택", n ? "mid" : "");
+      });
+    });
+  }
+
+  /* ---------- Viz 8 · Empiric → Definitive ---------- */
+  function initPnaDeesc() {
+    var root = document.querySelector("[data-pnadeesc]");
+    if (!root) return;
+    var BUGS = ["폐렴구균", "H. influenzae", "S. aureus", "녹농균", "ESBL 장내세균", "비정형균"];
+    cirSeg(root, "data-d", function (k) {
+      var day3 = k === "3";
+      cstEl(root, "sus").innerHTML = BUGS.map(function (b, i) { return "<span class=\"" + (day3 ? (i === 0 ? "is-found" : "is-out") : "") + "\">" + (day3 ? (i === 0 ? "✔ " : "") : "? ") + b + "</span>"; }).join("");
+      cstEl(root, "spec").style.width = (day3 ? 35 : 90) + "%";
+      if (day3) cstOut(cstEl(root, "out"), "<b>Day 3</b> — 적절한 검체에서 <b>감수성 폐렴구균</b> · 환자 호전. 나머지 후보는 지웁니다 → meropenem을 <b>ceftriaxone</b>(또는 부위 기준 S면 penicillin 계열)으로 <b>de-escalation</b>, 경구 가능하면 IV→PO까지.", "ok");
+      else cstOut(cstEl(root, "out"), "<b>Day 1</b> — 중증 + 과거 내성균 → 원인균을 모르니 놓치면 안 되는 후보까지 넓게(meropenem 등). <b>배양 검체를 먼저</b> 채취해 둡니다.", "mid");
+    });
+    root.querySelector("[data-d='1']").click();
+  }
+
+  /* ---------- Viz 9 · β-Lactamase Shield ---------- */
+  function initPnaBlase() {
+    var root = document.querySelector("[data-pnablase]");
+    if (!root) return;
+    var M = {
+      amp: ["💊 Ampicillin", "✂️ β-lactamase", "🧱 PBP 무사", "is-cut", "bad", "<b>Ampicillin 단독</b> — 세균의 β-lactamase가 PBP에 닿기 전에 분해합니다."],
+      sul: ["💊 Ampicillin + 🛡️ Sulbactam", "🚫 β-lactamase", "💥 PBP 억제 → 세포벽 붕괴", "is-hit", "ok", "<b>+ Sulbactam</b> — 억제제가 <b>일부</b> β-lactamase를 막아 ampicillin이 PBP에 도달합니다."],
+      other: ["💊 Ampicillin + 🛡️ Sulbactam", "✂️ 다른 효소 · 변한 PBP", "🧱 PBP 무사", "is-cut", "bad", "<b>다른 내성기전</b> — 억제제가 못 막는 효소(일부 ESBL·AmpC·carbapenemase)나 <b>PBP 자체 변화(MRSA)</b>, 녹농균의 다양한 기전 → amp/sulbactam은 녹농균·MRSA 치료약이 아닙니다."]
+    };
+    cirSeg(root, "data-m", function (k) {
+      var d = M[k];
+      cstEl(root, "drug").textContent = d[0];
+      cstEl(root, "enz").textContent = d[1];
+      cstEl(root, "pbp").textContent = d[2];
+      cstEl(root, "sh").className = "pna__shield " + d[3];
+      cstOut(cstEl(root, "out"), d[5], d[4]);
+    });
+    root.querySelector("[data-m='amp']").click();
+  }
+
+  /* ---------- Viz 10 · Coverage Explorer ---------- */
+  function initPnaCover() {
+    var root = document.querySelector("[data-pnacover]");
+    if (!root) return;
+    var P = ["spn", "hi", "atyp", "anaer", "psa", "mrsa"];
+    var C = {
+      amox: ["p", "p", "x", "p", "x", "x", "Amoxicillin — 감수성 폐렴구균. β-lactamase 생성 H. influenzae는 놓칠 수 있음."],
+      ams: ["o", "o", "x", "o", "x", "x", "Amp/sulbactam — β-lactamase 일부 극복 + 구강 혐기균. 흡인성 폐렴에서 자주. 녹농균·MRSA 아님."],
+      cro: ["o", "o", "x", "x", "x", "x", "Ceftriaxone — 입원 CAP의 대표. 비정형은 azithromycin으로 보완하기도."],
+      azi: ["v", "o", "o", "x", "x", "x", "Azithromycin — 비정형의 핵심. 폐렴구균은 지역 내성률에 따라(높으면 단독 X)."],
+      lev: ["o", "o", "o", "x", "p", "x", "Levofloxacin — 폐렴구균 + 비정형(respiratory FQ). 녹농균은 일부. 결핵 masking 주의."],
+      tzp: ["o", "o", "x", "o", "o", "x", "Pip/tazo — 녹농균·혐기균까지. MRSA·비정형은 아님."],
+      fep: ["o", "o", "x", "x", "o", "x", "Cefepime — 녹농균. 혐기균 약함. 신기능 ↓ 시 신경독성."],
+      mem: ["o", "o", "x", "o", "o", "x", "Meropenem — 넓지만 MRSA·비정형엔 빈틈."],
+      van: ["o", "x", "x", "x", "x", "o", "Vancomycin — 그람양성·MRSA 전용. 그람음성 X."],
+      lzd: ["o", "x", "x", "x", "x", "o", "Linezolid — 그람양성·MRSA. 혈소판·serotonin 주의."]
+    };
+    var SYM = { o: "O", x: "X", p: "△", v: "?" };
+    var cur = null, res = false, resBtn = root.querySelector("[data-res]");
+    function render() {
+      if (!cur) return;
+      var d = C[cur];
+      P.forEach(function (p, i) {
+        var box = root.querySelector("[data-p='" + p + "']"), v = d[i];
+        box.className = "is-" + v + (res && v !== "x" ? " is-res" : "");
+        box.querySelector("span").textContent = res && v !== "x" ? SYM[v] + " → S?" : SYM[v];
+      });
+      cstOut(cstEl(root, "out"), "<b>" + d[6] + "</b>" + (res ? "<br>🧬 같은 균종이라도 분리균마다 내성이 다릅니다 — <b>실제 감수성 결과가 표보다 우선</b>합니다." : "") + "<br><small>O 대표적 커버 · △ 일부 · ? 내성률에 따라 · X 기대하지 않음</small>");
+    }
+    root.querySelectorAll("[data-ab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        cur = b.getAttribute("data-ab");
+        root.querySelectorAll("[data-ab]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        render();
+      });
+    });
+    resBtn.addEventListener("click", function () { res = !res; resBtn.classList.toggle("on", res); render(); });
+  }
+
+  /* ---------- Viz 11 · Clinical Stability ---------- */
+  function initPnaStab() {
+    var root = document.querySelector("[data-pnastab]");
+    if (!root) return;
+    var range = root.querySelector("input[type=range]"), sc = "good";
+    var ITEMS = ["체온", "호흡수", "산소 요구", "의식", "경구 섭취"];
+    var GOOD_DAY = [3, 3, 4, 2, 3];
+    function update() {
+      var d = +range.value;
+      cstEl(root, "d").textContent = "Day " + d;
+      var okN = 0;
+      cstEl(root, "items").innerHTML = ITEMS.map(function (it, i) {
+        var ok = sc === "good" && d >= GOOD_DAY[i];
+        if (ok) okN++;
+        return "<div class=\"" + (ok ? "is-ok" : "is-bad") + "\"><small>" + it + "</small><b>" + (ok ? "안정" : "불안정") + "</b></div>";
+      }).join("");
+      var out = cstEl(root, "out");
+      if (sc === "good") {
+        if (okN === 5) cstOut(out, "✅ <b>임상적 안정</b> → 항생제 <b>재평가</b>: 배양 결과로 de-escalation · IV→PO · 총 기간(CAP 흔히 5–7일, 일부 더 짧게).", "ok");
+        else cstOut(out, "호전 중 — 안정 기준 " + okN + "/5. 날짜가 아니라 이 항목들이 다 갖춰지는 시점을 봅니다.", "mid");
+      } else {
+        if (d >= 3) cstOut(out, "⚠️ <b>Day " + d + "에도 불안정</b> → 항생제를 넓히기 전에 묻습니다: <b>합병증</b>(농흉·농양)? <b>원인균</b>(내성·비정형·바이러스·진균)? <b>진단</b>(심부전·결핵·폐색전)? <b>반복 흡인</b>? 용량은 맞나?", "bad");
+        else cstOut(out, "초기 48–72시간은 반응을 기다리는 구간 — 단, 저혈압·저산소가 악화되면 기다리지 않습니다.", "mid");
+      }
+    }
+    range.addEventListener("input", update);
+    cirSeg(root, "data-sc", function (k) { sc = k; update(); });
+    update();
+  }
+
+  /* ---------- Viz 14 · PK/PD (fT>MIC) ---------- */
+  function initPnaPk() {
+    var root = document.querySelector("[data-pnapk]");
+    if (!root) return;
+    var range = root.querySelector("input[type=range]"), inf = "short";
+    var MICL = { 1: ["낮음", 10], 2: ["보통", 22], 3: ["높음", 35] };
+    function conc(t) {
+      if (inf === "short") return t <= 0.5 ? t / 0.5 * 100 : 100 * Math.pow(0.5, (t - 0.5) / 2);
+      if (t <= 1.5) return t / 1.5 * 50;
+      return t <= 4 ? 50 : 50 * Math.pow(0.5, (t - 4) / 2);
+    }
+    function update() {
+      var m = MICL[range.value];
+      cstEl(root, "mic").textContent = m[0];
+      var html = "", above = 0, N = 16;
+      for (var i = 0; i < N; i++) {
+        var t = (i + 0.5) * 0.5, c = Math.round(conc(t));
+        if (c > m[1]) above++;
+        html += "<i class=\"" + (c > m[1] ? "is-above" : "") + "\" style=\"height:" + Math.max(2, c) + "%\"></i>";
+      }
+      html += "<span class=\"pna__mic\" style=\"bottom:" + m[1] + "%\">MIC</span>";
+      cstEl(root, "pk").innerHTML = html;
+      var pct = Math.round(above / N * 100);
+      cstOut(cstEl(root, "out"), "<b>fT&gt;MIC ≈ " + pct + "%</b> (8시간 간격 중) — " + (inf === "short" ? "짧은 주입은 최고농도가 높지만 빨리 떨어집니다." : "연장 주입은 최고농도가 낮아도 MIC 위에 <b>오래</b> 머뭅니다.") + (m[1] >= 35 ? " MIC가 높을수록 간헐 주입은 목표에 못 미치기 쉽습니다." : "") + "<br><small>β-lactam은 계열별로 대략 40–70% 이상의 fT&gt;MIC가 목표로 알려져 있습니다(교육용 개념).</small>", pct >= 50 ? "ok" : pct >= 35 ? "mid" : "bad");
+    }
+    cirSeg(root, "data-inf", function (k) { inf = k; update(); });
+    range.addEventListener("input", update);
+    update();
+  }
+
+  /* ---------- Viz 15 · Pharmacist Detective ---------- */
+  function initPnaDetect() {
+    var root = document.querySelector("[data-pnadetect]");
+    if (!root) return;
+    cldCardQuiz(root, { cap: "CAP 평가", asp: "흡인 예방 평가", deesc: "De-escalation", tox: "약물 독성 평가", chem: "화학적 pneumonitis" }, " — 위험요인 · 검사 · 약물 검토를 연결했습니다.", "pna");
+  }
 
   /* =====================================================================
      Core 21 · 인플루엔자  (cst__ 공용 UI · cirSeg/cirBars/cldCardQuiz 재사용 + ifz__ 전용)

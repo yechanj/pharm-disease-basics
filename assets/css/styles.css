@@ -4286,3 +4286,238 @@ table.data td.ast-s { color: var(--cov-yes); font-weight: 700; }
   .ifz__body { grid-template-columns: repeat(2, 1fr); }
   .ifz__ward { grid-template-columns: repeat(5, 1fr); }
 }
+
+
+/* ===================================================================
+   Core 22 · 폐렴 (pna__)  — 공용 UI는 Core 15 cst__ 재사용
+   =================================================================== */
+
+.pna__slider { margin: 8px 0; }
+.pna__slider label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+.pna__slider label b { color: var(--ink); }
+.pna__slider input[type=range] { width: 100%; accent-color: var(--brand); height: 30px; }
+
+/* --- Viz 1 · alveolus --- */
+.pna__alv { display: grid; grid-template-columns: 1.3fr .8fr 1fr; gap: 6px; align-items: center; margin-bottom: 8px; }
+.pna__sac { position: relative; height: 110px; border-radius: 50%; border: 3px solid #e7a6a0; background: #eef6fb; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pna__fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #f3d98a; opacity: .85; transition: height .5s; }
+.pna__air { position: relative; font-size: 12px; font-weight: 800; color: var(--brand); }
+.pna__cells { position: relative; font-size: 12px; letter-spacing: -2px; max-width: 90%; text-align: center; }
+.pna__arrows { text-align: center; font-size: 13px; font-weight: 800; color: var(--ok); }
+.pna__cap { padding: 14px 6px; border-radius: 999px; background: #f6c9c9; text-align: center; font-size: 12px; font-weight: 700; color: #8a2f2f; }
+
+/* --- Viz 2 · V/Q --- */
+.pna__vq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.pna__vq > div { padding: 10px 8px; border-radius: 12px; background: var(--surface-2); border: 1.5px solid var(--line); text-align: center; font-size: 13px; }
+.pna__vq small { display: block; font-size: 11px; color: var(--ink-faint); margin: 2px 0 6px; }
+.pna__vq span { display: block; font-size: 11.5px; font-weight: 700; margin-top: 4px; }
+.pna__vq > div[data-a="b"] { border-color: var(--mid); }
+.pna__vq > div[data-a="c"] { border-color: var(--hi); }
+.pna__ox { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.pna__ox i { display: block; height: 100%; border-radius: 999px; background: var(--hi); transition: width .5s; }
+
+/* --- Viz 3 · bugs --- */
+.pna__bugs, .pna__suspects { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.pna__bugs span, .pna__suspects span { padding: 6px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--surface-2); border: 1.5px solid var(--line); }
+.pna__bugs span.is-hit { background: var(--hi-soft); border-color: var(--hi); color: var(--hi); }
+.pna__suspects span.is-found { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.pna__suspects span.is-out { opacity: .35; text-decoration: line-through; }
+
+/* --- Viz 4 · throat --- */
+.pna__throat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.pna__tube { padding: 12px 8px; min-height: 70px; border-radius: 12px; text-align: center; font-size: 18px; border: 2px solid var(--line); }
+.pna__tube small { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); }
+.pna__tube--air { background: #eef6fb; }
+.pna__tube--eso { background: #fbe3d6; }
+.pna__throat.is-asp .pna__tube--air { background: var(--hi-soft); border-color: var(--hi); }
+
+/* --- Viz 5 · x-ray (모식도) --- */
+.pna__xray { position: relative; display: grid; grid-template-columns: 1fr 34px 1fr; gap: 4px; height: 170px; padding: 12px; border-radius: 14px; background: #d7dbe0; margin-bottom: 8px; }
+.pna__lung { position: relative; border-radius: 48% 48% 30% 30%; background: #1d2330; cursor: pointer; overflow: hidden; transition: box-shadow .3s; }
+.pna__lung--l { border-radius: 48% 48% 40% 20%; }
+.pna__heart { align-self: end; height: 55%; border-radius: 40% 40% 10% 10%; background: #c8cdd4; }
+.pna__patch { position: absolute; left: 12%; right: 10%; bottom: 8%; height: 36%; border-radius: 40%; background: radial-gradient(ellipse, #eef1f4 0%, #cfd5dc 60%, rgba(207,213,220,0) 100%); }
+.pna__bronch { position: absolute; left: 40%; bottom: 14%; width: 4px; height: 30%; background: #1d2330; transform: rotate(-18deg); opacity: 0; transition: opacity .3s; box-shadow: 10px -8px 0 -1px #1d2330, -9px -10px 0 -1px #1d2330; }
+.pna__xray.focus-rll .pna__lung--r, .pna__xray.focus-ab .pna__lung--r { box-shadow: 0 0 0 3px var(--hi); }
+.pna__xray.focus-normal .pna__lung--l { box-shadow: 0 0 0 3px var(--ok); }
+.pna__xray.focus-ab .pna__bronch { opacity: 1; }
+
+/* --- Viz 6 · score --- */
+.pna__score { text-align: center; font-size: 26px; font-weight: 800; color: var(--brand); margin: 6px 0 4px; }
+
+/* --- Viz 7 · AST --- */
+.pna__ast { padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; margin-bottom: 6px; }
+.pna__astrow { display: flex; justify-content: space-between; padding: 5px 0; border-top: 1px dashed var(--line); margin-top: 4px; }
+.pna__astrow i { font-style: normal; font-weight: 800; min-width: 26px; text-align: center; border-radius: 6px; color: #fff; }
+.pna__astrow .is-r { background: var(--hi); }
+.pna__astrow .is-s { background: var(--ok); }
+
+/* --- Viz 9 · β-lactamase --- */
+.pna__shield { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.pna__shield > span { padding: 10px 6px; border-radius: 10px; background: var(--surface-2); border: 1.5px solid var(--line); text-align: center; font-size: 12.5px; font-weight: 700; }
+.pna__shield.is-cut .pna__enz { border-color: var(--hi); background: var(--hi-soft); color: var(--hi); }
+.pna__shield.is-hit .pna__enz { opacity: .5; text-decoration: line-through; }
+.pna__shield.is-hit .pna__pbp { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.pna__drug { color: var(--brand); }
+
+/* --- Viz 10 · coverage grid --- */
+.pna__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.pna__grid > div { padding: 10px 6px; border-radius: 10px; background: var(--surface-2); border: 1.5px solid var(--line); text-align: center; font-size: 12.5px; transition: all .25s; }
+.pna__grid b { display: block; font-size: 12px; }
+.pna__grid span { display: block; font-size: 17px; font-weight: 800; margin-top: 2px; }
+.pna__grid > div.is-o { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.pna__grid > div.is-x { opacity: .55; }
+.pna__grid > div.is-p, .pna__grid > div.is-v { background: var(--mid-soft); border-color: var(--mid); color: var(--mid); }
+.pna__grid > div.is-res { border-style: dashed; }
+
+/* --- Viz 11 · stability --- */
+.pna__stab { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+.pna__stab > div { padding: 8px 2px; border-radius: 10px; text-align: center; border: 1.5px solid var(--line); }
+.pna__stab small { display: block; font-size: 10.5px; color: var(--ink-faint); }
+.pna__stab b { font-size: 12px; }
+.pna__stab > div.is-ok { background: var(--ok-soft); border-color: var(--ok); }
+.pna__stab > div.is-bad { background: var(--hi-soft); border-color: var(--hi); }
+
+/* --- Viz 14 · PK --- */
+.pna__pk { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 130px; padding: 6px; border-radius: 12px; background: var(--surface-2); margin: 8px 0 10px; }
+.pna__pk i { flex: 1; display: block; border-radius: 3px 3px 0 0; background: var(--line-strong); transition: height .4s; }
+.pna__pk i.is-above { background: var(--brand); }
+.pna__mic { position: absolute; left: 6px; right: 6px; border-top: 2px dashed var(--hi); font-size: 10.5px; font-weight: 800; color: var(--hi); text-align: right; line-height: 1.4; }
+
+/* --- Viz 15 · detective --- */
+.pna__qlist { display: grid; gap: 10px; margin-bottom: 12px; }
+.pna__q { padding: 12px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); transition: border-color .25s, background .25s; }
+.pna__q p { font-size: 13px; margin: 0 0 8px; font-weight: 700; }
+.pna__q.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.pna__q.is-wrong { border-color: var(--hi); background: var(--hi-soft); }
+.pna__opts { display: flex; flex-wrap: wrap; gap: 5px; }
+.pna__opt { flex: 1 1 auto; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 7px 6px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-soft); }
+.pna__opt.is-right { background: var(--ok); border-color: var(--ok); color: #fff; }
+.pna__opt.is-wrong { background: var(--hi); border-color: var(--hi); color: #fff; }
+.pna__fb { font-size: 12.5px; line-height: 1.55; margin-top: 6px; }
+.pna__fb:empty { display: none; }
+
+@media (max-width: 520px) {
+  .pna__alv { grid-template-columns: 1fr 1fr; }
+  .pna__alv .pna__arrows { grid-column: 1 / -1; order: 3; }
+  .pna__vq { grid-template-columns: 1fr; }
+  .pna__grid { grid-template-columns: repeat(2, 1fr); }
+  .pna__stab small { font-size: 9.5px; }
+}
+
+
+/* ===================================================================
+   Core 23 · 알레르기비염 (arh__)  — 공용 UI는 Core 15 cst__ 재사용
+   =================================================================== */
+
+/* --- Viz 1 · chain --- */
+.arh__chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 10px; }
+.arh__chain span { padding: 8px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; background: var(--surface-2); border: 1.5px solid var(--line); }
+.arh__chain span + span::before { content: "→ "; color: var(--ink-faint); }
+.arh__chain.is-tol span:last-child { background: var(--ok-soft); border-color: var(--ok); }
+.arh__chain.is-all span:nth-child(n+3) { background: var(--hi-soft); border-color: var(--hi); }
+
+/* --- Viz 2·3 · mast cell --- */
+.arh__mast { margin: 10px auto; max-width: 240px; padding: 14px 10px 12px; border-radius: 50%; background: #f3e0f7; border: 3px solid #b678c8; text-align: center; transition: all .35s; }
+.arh__mast b { display: block; font-size: 14px; color: #6b2f80; }
+.arh__mast small { display: block; font-size: 11.5px; color: var(--ink-soft); }
+.arh__ige { display: block; font-size: 18px; font-weight: 800; letter-spacing: 3px; color: var(--brand); opacity: 1; transition: opacity .4s; }
+.arh__mast.is-sens .arh__ige { opacity: 0; }
+.arh__mast.is-sens.is-armed .arh__ige { opacity: 1; }
+.arh__mast.is-degran { background: var(--hi-soft); border-color: var(--hi); box-shadow: 0 0 0 6px rgba(229,72,77,.15); }
+.arh__meds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.arh__meds > div { padding: 10px 6px; border-radius: 10px; background: var(--surface-2); border: 1.5px solid var(--line); text-align: center; font-size: 12.5px; opacity: .4; transition: all .3s; }
+.arh__meds small { display: block; font-size: 10.5px; color: var(--ink-faint); margin-top: 2px; }
+.arh__meds > div.on { opacity: 1; border-color: var(--hi); background: var(--hi-soft); }
+.arh__meds > div.on.is-block { border-color: var(--ok); background: var(--ok-soft); text-decoration: line-through; }
+
+/* --- Viz 4 · hub --- */
+.arh__hub { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.arh__hub button { font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 6px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+.arh__hub button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.arh__hubc { grid-column: 1 / -1; order: -1; text-align: center; padding: 10px; border-radius: 999px; background: #f3e0f7; color: #6b2f80; font-weight: 800; font-size: 14px; }
+.arh__hubc small { font-weight: 600; }
+
+/* --- Viz 5 · phase chart --- */
+.arh__chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 6px 6px 18px; border-radius: 12px; background: var(--surface-2); margin-bottom: 6px; }
+.arh__col { flex: 1; height: 100%; position: relative; display: flex; align-items: flex-end; gap: 1px; }
+.arh__col i { flex: 1; display: block; border-radius: 3px 3px 0 0; transition: height .4s; }
+.arh__e { background: #b678c8; }
+.arh__l { background: var(--hi); }
+.arh__col em { position: absolute; bottom: -16px; left: -6px; right: -6px; text-align: center; font-size: 8.5px; font-style: normal; color: var(--ink-faint); }
+.arh__legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 8px; }
+.arh__legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.arh__lg-e::before { background: #b678c8; }
+.arh__lg-l::before { background: var(--hi); }
+
+/* --- Viz 6·15 · card quiz --- */
+.arh__qlist { display: grid; gap: 10px; margin-bottom: 12px; }
+.arh__q { padding: 12px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); transition: border-color .25s, background .25s; }
+.arh__q p { font-size: 13px; margin: 0 0 8px; font-weight: 700; }
+.arh__q.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.arh__q.is-wrong { border-color: var(--hi); background: var(--hi-soft); }
+.arh__opts { display: flex; flex-wrap: wrap; gap: 5px; }
+.arh__opt { flex: 1 1 auto; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 7px 6px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-soft); }
+.arh__opt.is-right { background: var(--ok); border-color: var(--ok); color: #fff; }
+.arh__opt.is-wrong { background: var(--hi); border-color: var(--hi); color: #fff; }
+.arh__fb { font-size: 12.5px; line-height: 1.55; margin-top: 6px; }
+.arh__fb:empty { display: none; }
+
+/* --- Viz 7 · ARIA matrix --- */
+.arh__matrix { display: grid; grid-template-columns: 74px 1fr 1fr; gap: 5px; margin: 10px 0; }
+.arh__matrix > div { min-height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; text-align: center; }
+.arh__matrix > div[data-cell] { background: var(--surface-2); border: 1.5px dashed var(--line-strong); transition: all .25s; }
+.arh__matrix > div[data-cell].on { background: var(--brand); border: 1.5px solid var(--brand); color: #fff; }
+.arh__mh { color: var(--ink-soft); font-size: 11.5px !important; }
+
+/* --- Viz 9 · airway --- */
+.arh__airway { display: grid; gap: 6px; margin-bottom: 10px; }
+.arh__airway button { font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; padding: 12px 8px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+.arh__airway button small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-faint); }
+.arh__airway .arh__common { background: #f3e0f7; border-color: #b678c8; color: #6b2f80; font-size: 12px; }
+.arh__airway button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.arh__airway button.on small { color: #e8f1fd; }
+
+/* --- Viz 10 · nasal spray --- */
+.arh__nose { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 0; height: 110px; margin: 10px 0; border-radius: 40px 40px 14px 14px; overflow: hidden; border: 2px solid #e0b3a0; background: #fbe3d6; }
+.arh__nos { position: relative; background: #fff4ee; }
+.arh__nos--l, .arh__nos--r { min-width: 0; }
+.arh__septum { display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 10.5px; font-weight: 800; color: #8a4a36; background: #f0b8a6; transition: background .3s; }
+.arh__mist { position: absolute; top: 40%; font-size: 26px; transition: left .4s, right .4s, top .4s, opacity .4s; }
+.arh__nose.is-lateral .arh__mist { left: 4px; }
+.arh__nose.is-septum .arh__mist { left: auto; right: 2px; }
+.arh__nose.is-septum .arh__septum { background: var(--hi); color: #fff; }
+.arh__nose.is-strong .arh__mist { top: 78%; opacity: .45; }
+
+/* --- Viz 11 · arachidonic --- */
+.arh__ara { display: grid; gap: 6px; margin-bottom: 10px; }
+.arh__aa { text-align: center; padding: 9px; border-radius: 999px; background: var(--mid-soft); border: 1.5px solid var(--mid); font-weight: 800; font-size: 13px; }
+.arh__branch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.arh__branch > div { padding: 9px 6px; border-radius: 10px; background: var(--surface-2); border: 1.5px solid var(--line); text-align: center; font-size: 12.5px; transition: all .25s; }
+.arh__branch small { display: block; font-size: 10.5px; color: var(--ink-faint); }
+.arh__branch > div.is-block { border-color: var(--hi); background: var(--hi-soft); color: var(--hi); text-decoration: line-through; }
+
+/* --- Viz 12 · drug targets --- */
+.arh__targets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.arh__targets > div { padding: 10px 4px; border-radius: 10px; background: var(--surface-2); border: 1.5px solid var(--line); text-align: center; font-size: 12px; opacity: .5; transition: all .25s; }
+.arh__targets small { display: block; font-size: 10.5px; color: var(--ink-faint); }
+.arh__targets > div.on { opacity: 1; border-color: var(--brand); background: var(--brand-soft); transform: translateY(-2px); }
+
+/* --- Viz 13 · AIT --- */
+.arh__ait { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.arh__ait span { padding: 10px 4px; border-radius: 10px; background: var(--surface-2); border: 1.5px solid var(--line); text-align: center; font-size: 13px; font-weight: 800; min-height: 42px; }
+.arh__ait span:nth-child(3) { color: var(--brand); letter-spacing: 2px; }
+.arh__ait.is-after span:nth-child(2) { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+
+/* --- Viz 14 · type 2 map --- */
+.arh__t2 { display: grid; gap: 6px; margin-bottom: 10px; }
+.arh__t2row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.arh__t2row + .arh__t2row::before { content: "↓"; flex-basis: 100%; text-align: center; color: var(--ink-faint); font-size: 12px; line-height: 1; }
+.arh__t2 button { font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 8px 10px; border-radius: 999px; border: 1.5px solid #b678c8; background: #f8eefb; color: #6b2f80; }
+.arh__t2 button.on { background: #6b2f80; border-color: #6b2f80; color: #fff; }
+
+@media (max-width: 520px) {
+  .arh__meds { grid-template-columns: 1fr; }
+  .arh__targets { grid-template-columns: repeat(2, 1fr); }
+  .arh__col em { font-size: 7.5px; }
+}
