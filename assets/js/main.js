@@ -1026,6 +1026,27 @@
     initOrganTL();
     initDrugMap();
     initFaq();
+    // Core 24 · 천식
+    initAsmCtrl();
+    initAsmRadius();
+    initAsmThree();
+    initAsmAhr();
+    initAsmTrap();
+    initAsmSpiro();
+    initAsmBdr();
+    initAsmSev();
+    initAsmIcs();
+    initAsmCycle();
+    initAsmOnset();
+    initAsmDay();
+    initAsmLadder();
+    initAsmTheo();
+    initAsmInh();
+    initAsmDep();
+    initAsmAbg();
+    initAsmBio();
+    initAsmLig();
+    initAsmDetect();
     // Core 23 · 알레르기비염
     initArhTol();
     initArhSens();
@@ -3674,6 +3695,536 @@
 
 
   /* ===========  Core 13 · 소화성궤양 인터랙션  =========== */
+
+  /* =====================================================================
+     Core 24 · 천식  (cst__ 공용 UI · cirSeg/cirBars/cldCardQuiz 재사용 + asm__ 전용)
+     ===================================================================== */
+
+  /* ---------- Viz 1 · β2 vs M3 ---------- */
+  function initAsmCtrl() {
+    var root = document.querySelector("[data-asmctrl]");
+    if (!root) return;
+    var M = {
+      b2: [86, "ok", "<b>β₂ → Gs → adenylyl cyclase → cAMP ↑ → PKA</b> → 평활근 이완 → 기관지 확장. SABA · LABA가 누르는 스위치."],
+      m3: [30, "bad", "<b>ACh → M3 → Gq → IP₃ → 세포 내 Ca²⁺ ↑</b> → 평활근 수축 + 점액 분비 ↑. 이 스위치를 막는 것이 SAMA · LAMA(항무스카린제)."]
+    };
+    var lumen = cstEl(root, "lumen");
+    function set(k) {
+      var d = M[k] || [58];
+      lumen.style.width = lumen.style.height = d[0] + "%";
+      if (d[1]) cstOut(cstEl(root, "out"), d[2], d[1]);
+      else cstOut(cstEl(root, "out"), "평상시: 두 스위치의 균형으로 적당한 긴장도를 유지합니다. 스위치를 탭하세요.");
+    }
+    root.querySelectorAll("[data-r]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var on = !b.classList.contains("on");
+        root.querySelectorAll("[data-r]").forEach(function (x) { x.classList.toggle("on", on && x === b); });
+        set(on ? b.getAttribute("data-r") : "");
+      });
+    });
+    set("");
+  }
+
+  /* ---------- Viz 2 · R ∝ 1/r⁴ ---------- */
+  function initAsmRadius() {
+    var root = document.querySelector("[data-asmradius]");
+    if (!root) return;
+    var range = root.querySelector("input[type=range]");
+    function upd() {
+      var r = +range.value, res = Math.pow(100 / r, 4);
+      cstEl(root, "r").textContent = r + "%";
+      cstEl(root, "res").textContent = res < 10 ? res.toFixed(1) : Math.round(res);
+      var ring = cstEl(root, "ring");
+      ring.style.width = ring.style.height = r + "%";
+      var tone = res < 2 ? "ok" : res < 8 ? "mid" : "bad";
+      cstOut(cstEl(root, "out"), r === 100 ? "정상 반지름 — 기준 저항 1배." :
+        "반지름 " + (100 - r) + "% 감소 → 저항 약 <b>" + (res < 10 ? res.toFixed(1) : Math.round(res)) + "배</b>. 조금만 좁아져도 저항은 4제곱으로 커집니다.", tone);
+    }
+    range.addEventListener("input", upd);
+    upd();
+  }
+
+  /* ---------- Viz 3 · Three Reasons ---------- */
+  function initAsmThree() {
+    var root = document.querySelector("[data-asmthree]");
+    if (!root) return;
+    var on = { sm: false, inf: false, mu: false }, tx = "none";
+    var T = {
+      none: "치료 없음",
+      saba: "<b>Salbutamol</b> — 평활근 수축은 수분 안에 풀리지만, 부종과 점액은 그대로 남습니다.",
+      ics: "<b>ICS (수 주)</b> — 부종·염증세포·점액이 서서히 줄고 과민성도 내려갑니다. 지금의 수축을 즉시 풀지는 못합니다.",
+      both: "<b>ICS + 기관지확장제</b> — 수축은 즉시, 염증·점액은 서서히. 서로 다른 병태를 함께 다룹니다."
+    };
+    function upd() {
+      var sm = on.sm && tx !== "saba" && tx !== "both" ? 30 : 0;
+      var inf = on.inf ? (tx === "ics" || tx === "both" ? 6 : 24) : 0;
+      var mu = on.mu ? (tx === "ics" || tx === "both" ? 6 : 18) : 0;
+      var open = 100 - sm - inf - mu;
+      var wall = cstEl(root, "wall"), hole = cstEl(root, "hole");
+      wall.classList.toggle("is-inf", inf > 10);
+      cstEl(root, "mucus").style.opacity = mu > 10 ? 1 : mu ? .35 : 0;
+      hole.style.width = hole.style.height = (28 + open * .62) + "%";
+      cstEl(root, "open").style.width = open + "%";
+      var any = on.sm || on.inf || on.mu;
+      var msg = !any ? "기전을 켜서 기도를 좁혀 보세요." :
+        "기도 개방 <b>" + open + "%</b> — " + (tx === "none" ? "켜진 기전: " + [on.sm ? "평활근 수축" : "", on.inf ? "염증·부종" : "", on.mu ? "점액" : ""].filter(Boolean).join(" + ") : T[tx]);
+      cstOut(cstEl(root, "out"), msg, !any ? "" : open >= 85 ? "ok" : open >= 60 ? "mid" : "bad");
+    }
+    root.querySelectorAll("[data-m]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-m");
+        on[k] = !on[k];
+        b.classList.toggle("on", on[k]);
+        upd();
+      });
+    });
+    cirSeg(root, "data-tx", function (k) { tx = k; upd(); });
+    upd();
+  }
+
+  /* ---------- Viz 5 · AHR ---------- */
+  function initAsmAhr() {
+    var root = document.querySelector("[data-asmahr]");
+    if (!root) return;
+    var S = {
+      cold: [8, 62, 24, "<b>찬 공기</b> — 정상 기관지는 거의 반응하지 않지만, 과민한 기관지는 수분·열 손실에 크게 수축합니다."],
+      ex: [8, 66, 26, "<b>운동</b> — 빠른 대량 호흡 → 기도 건조·냉각 → 매개물질 → 운동 유발 기관지수축."],
+      virus: [18, 82, 42, "<b>바이러스</b> — 천식 악화의 가장 흔한 유발요인. 상피 손상 + 염증이 더해져 반응이 가장 큽니다."],
+      all: [5, 78, 30, "<b>알레르겐</b> — 감작된 천식 환자는 IgE·mast cell 경로 + 과민성으로 크게 반응합니다."]
+    };
+    var cur = "", ctrl = false;
+    function upd() {
+      if (!cur) { cirBars(root, ["n", "a"], [0, 0]); return; }
+      var d = S[cur];
+      cirBars(root, ["n", "a"], [d[0], ctrl ? d[2] : d[1]]);
+      cstOut(cstEl(root, "out"), d[3] + (ctrl ? "<br>🛡️ <b>염증이 조절되면</b> 같은 자극에도 반응이 작아집니다 — 유발요인을 피하는 것만큼 기관지의 예민함을 낮추는 것이 중요." : ""), ctrl ? "ok" : "bad");
+    }
+    root.querySelectorAll("[data-s]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        cur = b.getAttribute("data-s");
+        root.querySelectorAll("[data-s]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        upd();
+      });
+    });
+    var c = root.querySelector("[data-ctrl]");
+    c.addEventListener("click", function () { ctrl = !ctrl; c.classList.toggle("on", ctrl); upd(); });
+    upd();
+  }
+
+  /* ---------- Viz 6 · Air trapping ---------- */
+  function initAsmTrap() {
+    var root = document.querySelector("[data-asmtrap]");
+    if (!root) return;
+    var L = [
+      [[30, 30, 30, 30, 30, 30], "ok", "<b>정상</b> — 매 숨마다 충분히 내쉬어 호기말 폐용적이 일정합니다."],
+      [[30, 34, 37, 39, 40, 40], "mid", "<b>경도 천식</b> — 내쉬는 데 시간이 더 걸려 조금씩 공기가 남습니다."],
+      [[30, 42, 52, 60, 67, 72], "bad", "<b>심한 악화</b> — 다 내쉬기 전에 다음 숨이 시작 → 공기가 계속 쌓임(<b>dynamic hyperinflation</b>). 폐는 부풀었는데 새 공기가 들어갈 자리가 없고, 횡격막이 납작해져 호흡근 효율도 떨어집니다."]
+    ];
+    var br = cstEl(root, "br");
+    for (var i = 0; i < 6; i++) {
+      var col = document.createElement("div");
+      col.innerHTML = "<i></i><em>숨 " + (i + 1) + "</em>";
+      br.appendChild(col);
+    }
+    function set(lv) {
+      var d = L[lv];
+      br.querySelectorAll("i").forEach(function (x, j) { x.style.height = d[0][j] + "%"; x.className = d[0][j] > 50 ? "is-hi" : ""; });
+      cstOut(cstEl(root, "out"), d[2], d[1]);
+    }
+    cirSeg(root, "data-lv", function (v) { set(+v); });
+    set(0);
+  }
+
+  /* ---------- Viz 8 · Spirometry ---------- */
+  function initAsmSpiro() {
+    var root = document.querySelector("[data-asmspiro]");
+    if (!root) return;
+    var W = 320, H = 190, X0 = 34, Y0 = 162, sx = (W - X0 - 10) / 6, sy = (Y0 - 12) / 4.4;
+    function path(fvc, k) {
+      var d = "";
+      for (var t = 0; t <= 6.001; t += 0.1) {
+        var v = fvc * (1 - Math.exp(-t / k));
+        d += (t ? "L" : "M") + (X0 + t * sx).toFixed(1) + " " + (Y0 - v * sy).toFixed(1);
+      }
+      return d;
+    }
+    function y(v) { return (Y0 - v * sy).toFixed(1); }
+    var x1 = X0 + sx;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Volume-time curve">' +
+      '<line x1="' + X0 + '" y1="' + Y0 + '" x2="' + (W - 6) + '" y2="' + Y0 + '" class="asm__ax"/>' +
+      '<line x1="' + X0 + '" y1="8" x2="' + X0 + '" y2="' + Y0 + '" class="asm__ax"/>' +
+      '<text x="' + (W - 8) + '" y="' + (Y0 - 6) + '" text-anchor="end" class="asm__tx">시간 (초)</text>' +
+      '<text x="4" y="14" class="asm__tx">L</text>' +
+      [1, 2, 3, 4].map(function (v) { return '<text x="' + (X0 - 6) + '" y="' + (+y(v) + 4) + '" text-anchor="end" class="asm__tx">' + v + '</text>'; }).join("") +
+      [1, 2, 3, 4, 5, 6].map(function (t) { return '<text x="' + (X0 + t * sx) + '" y="' + (Y0 + 13) + '" text-anchor="middle" class="asm__tx">' + t + '</text>'; }).join("") +
+      '<g data-g="fev1" class="asm__g"><line x1="' + x1 + '" y1="8" x2="' + x1 + '" y2="' + Y0 + '" class="asm__mark"/>' +
+      '<circle cx="' + x1 + '" cy="' + y(3.2) + '" r="4" class="asm__dn"/><circle cx="' + x1 + '" cy="' + y(2.0) + '" r="4" class="asm__da"/>' +
+      '<text x="' + (x1 + 6) + '" y="' + (+y(3.2) + 14) + '" class="asm__tx">3.2</text><text x="' + (x1 + 6) + '" y="' + (+y(2.0) + 14) + '" class="asm__tx">2.0</text></g>' +
+      '<g data-g="fvc" class="asm__g"><line x1="' + X0 + '" y1="' + y(4.0) + '" x2="' + (W - 10) + '" y2="' + y(4.0) + '" class="asm__mark"/>' +
+      '<line x1="' + X0 + '" y1="' + y(3.5) + '" x2="' + (W - 10) + '" y2="' + y(3.5) + '" class="asm__mark asm__mark--a"/>' +
+      '<text x="' + (W - 12) + '" y="' + (+y(4.0) - 4) + '" text-anchor="end" class="asm__tx">FVC 4.0</text>' +
+      '<text x="' + (W - 12) + '" y="' + (+y(3.5) + 13) + '" text-anchor="end" class="asm__tx">FVC 3.5</text></g>' +
+      '<path d="' + path(4.0, 0.62) + '" class="asm__cn"/>' +
+      '<path d="' + path(3.5, 1.18) + '" class="asm__ca"/>' +
+      '</svg>';
+    cstEl(root, "svg").innerHTML = svg;
+    var K = {
+      fev1: ["<b>FEV₁</b> — 첫 1초 동안 강제로 내쉰 공기량. 기도가 좁으면 처음에 빨리 못 뺍니다: 정상 3.2 L vs 천식 2.0 L.", "mid"],
+      fvc: ["<b>FVC</b> — 최대로 들이마신 뒤 끝까지 내쉰 총량. 천식에서는 시간이 걸려도 상당 부분 내쉴 수 있어 FEV₁보다 덜 줄어듭니다(4.0 vs 3.5 L).", "mid"],
+      ratio: ["<b>FEV₁/FVC</b> — 처음 1초에 전체의 몇 %를 내쉬었나. 정상 80% vs 천식 <b>57%</b> → <b>폐쇄성 패턴</b>. 판정은 연령별 LLN 기준.", "bad"]
+    };
+    var g = root.querySelectorAll("[data-g]");
+    root.querySelectorAll("[data-k]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-k");
+        root.querySelectorAll("[data-k]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        g.forEach(function (x) { var n = x.getAttribute("data-g"); x.classList.toggle("on", k === "ratio" || n === k); });
+        cstOut(cstEl(root, "out"), K[k][0], K[k][1]);
+      });
+    });
+  }
+
+  /* ---------- Viz 9 · BDR calculator ---------- */
+  function initAsmBdr() {
+    var root = document.querySelector("[data-asmbdr]");
+    if (!root) return;
+    var pre = root.querySelector("[data-k=pre]"), post = root.querySelector("[data-k=post]");
+    function upd() {
+      var a = +pre.value, b = +post.value, abs = Math.round((b - a) * 1000), rel = (b - a) / a * 100;
+      cstEl(root, "pre").textContent = a.toFixed(2) + " L";
+      cstEl(root, "post").textContent = b.toFixed(2) + " L";
+      cstEl(root, "abs").textContent = (abs > 0 ? "+" : "") + abs + " mL";
+      cstEl(root, "rel").textContent = (rel > 0 ? "+" : "") + rel.toFixed(1) + "%";
+      var okA = abs >= 200, okR = rel >= 12;
+      cstOut(cstEl(root, "out"),
+        okA && okR ? "✅ <b>12% 이상 + 200 mL 이상</b> — 성인 기준의 유의한 기관지확장제 반응. 증상 패턴과 함께 해석합니다." :
+        okR ? "⚠️ 상대 변화는 12% 이상이지만 <b>절대 변화가 200 mL 미만</b> — 기저 FEV₁이 작으면 %만 커 보일 수 있어 두 조건을 함께 봅니다." :
+        okA ? "⚠️ 200 mL 이상이지만 <b>상대 변화가 12% 미만</b> — 기준 미충족." :
+        "기준 미충족 — 그래도 천식을 배제하지 않습니다(조절 중 · 검사 전 기관지확장제 사용 등).", okA && okR ? "ok" : "mid");
+    }
+    pre.addEventListener("input", upd);
+    post.addEventListener("input", upd);
+    upd();
+  }
+
+  /* ---------- Viz 10 · Control vs Severity ---------- */
+  function initAsmSev() {
+    var root = document.querySelector("[data-asmsev]");
+    if (!root) return;
+    var P = {
+      a: ["<b>Patient A</b> — 증상은 심하지만 <b>조절 불량</b>이지 아직 중증 천식이 아닙니다. 흡입법을 고치면 같은 약으로 좋아질 수 있습니다 → <b>difficult-to-treat</b>의 흔한 원인.", "mid"],
+      b: ["<b>Patient B</b> — 흡입법·순응도를 확인했는데도 고강도 치료에 조절되지 않음 → <b>severe asthma</b>. 전문 평가 · type 2 biomarker · 생물학제제 검토(26번 섹션).", "bad"]
+    };
+    root.querySelectorAll("[data-pt]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        root.querySelectorAll("[data-pt]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        var d = P[b.getAttribute("data-pt")];
+        cstOut(cstEl(root, "out"), d[0], d[1]);
+      });
+    });
+  }
+
+  /* ---------- Viz 12 · ICS vs Salbutamol ---------- */
+  function initAsmIcs() {
+    var root = document.querySelector("[data-asmics]");
+    if (!root) return;
+    var range = root.querySelector("input[type=range]"), d = "saba";
+    var D = {
+      saba: {
+        t: ["0분", "5분", "30분", "2시간", "4시간", "8시간"],
+        ease: [20, 75, 85, 70, 45, 22], inf: [70, 70, 70, 70, 70, 70], ahr: [70, 70, 70, 70, 70, 70],
+        msg: ["흡입 직전 — 기관지가 수축해 숨이 찹니다.", "<b>수분 안에</b> 평활근이 풀려 편해집니다.", "효과 최대 — 그런데 염증·과민성 막대는 그대로입니다.", "효과가 서서히 줄어듭니다.", "수축이 다시 시작됩니다 — 염증이 남아 있으니까.", "약효 소실. 염증은 처음과 같습니다 → 다시 흡입 → <b>SABA 의존</b>."]
+      },
+      ics: {
+        t: ["0일", "1일", "3일", "1주", "2주", "4주+"],
+        ease: [20, 22, 30, 45, 60, 75], inf: [70, 66, 56, 42, 30, 20], ahr: [70, 68, 60, 48, 38, 28],
+        msg: ["시작 — 흡입해도 \"아무 느낌\"이 없습니다.", "하루가 지나도 체감은 거의 없습니다. 하지만 GR → 염증 유전자 조절은 시작됐습니다.", "염증 매개물질 · 부종이 줄기 시작합니다.", "증상이 덜해지고 SABA 필요가 줄어듭니다.", "기도 과민성이 내려가 같은 자극에도 덜 반응합니다.", "꾸준히 쓰면 염증·과민성·<b>악화 위험 ↓</b>. 여기서 \"좋아졌으니 끊자\"가 다음 악화의 출발점이 됩니다."]
+      }
+    };
+    function upd() {
+      var x = D[d], i = +range.value;
+      cstEl(root, "t").textContent = x.t[i];
+      cirBars(root, ["ease", "inf", "ahr"], [x.ease[i], x.inf[i], x.ahr[i]]);
+      cstOut(cstEl(root, "out"), x.msg[i], d === "saba" ? (i === 2 ? "mid" : i >= 4 ? "bad" : "") : (i >= 4 ? "ok" : ""));
+    }
+    range.addEventListener("input", upd);
+    cirSeg(root, "data-d", function (k) { d = k; range.value = 0; upd(); });
+    upd();
+  }
+
+  /* ---------- Viz 13 · SABA overuse cycle ---------- */
+  function initAsmCycle() {
+    var root = document.querySelector("[data-asmcycle]");
+    if (!root) return;
+    var M = {
+      saba: [[30, 35, 42, 50, 58, 68, 82, 96], [2, 3, 4, 5, 7, 9, 12, 16], "bad", "<b>SABA만</b> — 매번 편해지니 염증이 커지는 신호가 가려집니다. 흡입 횟수가 늘수록 증상도 늘고, 마지막 주에 <b>중증 악화</b>. SABA 사용량 증가 자체가 경고 신호."],
+      air: [[30, 34, 30, 24, 19, 15, 12, 10], [2, 3, 2, 2, 1, 1, 0, 0], "ok", "<b>ICS 포함 증상완화제</b> — 증상이 날 때마다 ICS도 함께 들어가 염증이 커지기 전에 눌립니다. 증상과 흡입 횟수가 함께 줄어듭니다."]
+    };
+    var wk = cstEl(root, "wk");
+    for (var i = 0; i < 8; i++) {
+      var c = document.createElement("div");
+      c.innerHTML = "<i></i><b></b><em>" + (i + 1) + "주</em>";
+      wk.appendChild(c);
+    }
+    function set(k) {
+      var d = M[k];
+      wk.querySelectorAll("div").forEach(function (c, j) {
+        var bar = c.querySelector("i");
+        bar.style.height = d[0][j] + "%";
+        bar.className = d[0][j] >= 80 ? "is-hi" : k === "air" ? "is-ok" : "";
+        c.querySelector("b").textContent = d[1][j] ? "●" + d[1][j] : "";
+      });
+      cstOut(cstEl(root, "out"), d[3], d[2]);
+    }
+    cirSeg(root, "data-m", set);
+    set("saba");
+  }
+
+  /* ---------- Viz 14 · Onset vs Duration ---------- */
+  function initAsmOnset() {
+    var root = document.querySelector("[data-asmonset]");
+    if (!root) return;
+    var F = {
+      sal: function (t) { return t < 0.15 ? t / 0.15 * 90 : 90 * Math.exp(-(t - 0.15) / 1.8); },
+      for: function (t) { return t < 0.1 ? t / 0.1 * 62 : t < 2 ? 62 + (t - 0.1) / 1.9 * 23 : t < 9 ? 85 : 85 * Math.exp(-(t - 9) / 3); },
+      sme: function (t) { return t < 0.3 ? t / 0.3 * 8 : t < 3 ? 8 + (t - 0.3) / 2.7 * 72 : t < 9 ? 80 : 80 * Math.exp(-(t - 9) / 3); }
+    };
+    var W = 320, H = 160, X0 = 26, Y0 = 136, sx = (W - X0 - 8) / 14, sy = (Y0 - 10) / 100;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="작용 시간 곡선">' +
+      '<line x1="' + X0 + '" y1="' + Y0 + '" x2="' + (W - 4) + '" y2="' + Y0 + '" class="asm__ax"/>' +
+      '<line x1="' + X0 + '" y1="6" x2="' + X0 + '" y2="' + Y0 + '" class="asm__ax"/>' +
+      [0, 2, 4, 6, 8, 10, 12, 14].map(function (t) { return '<text x="' + (X0 + t * sx) + '" y="' + (Y0 + 14) + '" text-anchor="middle" class="asm__tx">' + t + 'h</text>'; }).join("") +
+      '<text x="4" y="14" class="asm__tx">효과</text>';
+    Object.keys(F).forEach(function (k) {
+      var d = "";
+      for (var t = 0; t <= 14.001; t += 0.05) d += (t ? "L" : "M") + (X0 + t * sx).toFixed(1) + " " + (Y0 - F[k](t) * sy).toFixed(1);
+      s += '<path d="' + d + '" class="asm__ln is-' + k + '" data-ln="' + k + '"/>';
+    });
+    cstEl(root, "chart").innerHTML = s + "</svg>";
+    var T = {
+      sal: "<b>Salbutamol</b> — 빠른 시작 · 짧은 지속(수 시간). 증상완화용.",
+      for: "<b>Formoterol</b> — <b>빠른 시작 + 긴 지속(~12h)</b>. 그래서 ICS-formoterol을 증상완화제로 쓸 수 있습니다.",
+      sme: "<b>Salmeterol</b> — 지속은 길지만 시작이 상대적으로 느림 → <b>급성 증상완화제로 쓰지 않음</b>."
+    };
+    root.querySelectorAll("[data-d]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-d"), on = b.classList.toggle("on");
+        root.querySelector("[data-ln='" + k + "']").classList.toggle("is-off", !on);
+        cstOut(cstEl(root, "out"), on ? T[k] : "<b>Long-acting ≠ slow-acting.</b> Onset과 duration은 다른 축입니다.", on && k === "sme" ? "mid" : on ? "ok" : "");
+      });
+    });
+  }
+
+  /* ---------- Viz 15 · AIR vs MART day ---------- */
+  function initAsmDay() {
+    var root = document.querySelector("[data-asmday]");
+    if (!root) return;
+    var M = {
+      conv: [[["08:00", "ctl is-miss", "ICS 정기 — 느낌이 없어 빼먹음"], ["14:00", "saba", "숨참 → SABA"], ["18:00", "saba", "운동 후 → SABA"], ["22:00", "ctl is-miss", "ICS 정기 — 또 빼먹음"]], "bad",
+        "<b>기존 방식</b>의 현실 — 순응도가 좋으면 효과적이지만, ICS를 빼먹고 SABA만 쓰면 하루 종일 <b>항염증 치료 0회</b>."],
+      air: [[["14:00", "air", "숨참 → ICS-formoterol"], ["18:00", "air", "운동 후 → ICS-formoterol"]], "ok",
+        "<b>AIR-only</b> — 정기 유지 흡입은 없을 수 있지만, 증상이 날 때마다 <b>ICS가 함께</b> 들어갑니다. 증상 시 ICS 2회."],
+      mart: [[["08:00", "mnt", "유지 ICS-formoterol"], ["14:00", "air", "숨참 → 같은 흡입기"], ["20:00", "mnt", "유지 ICS-formoterol"]], "ok",
+        "<b>MART</b> — 같은 ICS-formoterol 흡입기로 <b>매일 유지 + 증상 시 추가</b>. 흡입기 하나, ICS는 늘 포함."]
+    };
+    function set(k) {
+      var d = M[k];
+      cstEl(root, "day").innerHTML = d[0].map(function (e) {
+        return '<div class="asm__ev is-' + e[1].split(" ")[0] + (e[1].indexOf("is-miss") >= 0 ? " is-miss" : "") + '"><b>' + e[0] + '</b><span>' + e[2] + '</span></div>';
+      }).join("");
+      cstOut(cstEl(root, "out"), d[2], d[1]);
+    }
+    cirSeg(root, "data-m", set);
+    set("conv");
+  }
+
+  /* ---------- Viz 16 · Treatment ladder ---------- */
+  function initAsmLadder() {
+    var root = document.querySelector("[data-asmladder]");
+    if (!root) return;
+    var steps = ["1", "3", "4", "5"], i = 0;
+    var check = cstEl(root, "check"), cs = check.querySelectorAll("[data-c]");
+    function draw() {
+      root.querySelectorAll(".asm__ladder [data-s]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-s") === steps[i]); });
+    }
+    cs.forEach(function (c) {
+      c.addEventListener("click", function () {
+        c.classList.toggle("on");
+        var n = check.querySelectorAll("[data-c].on").length;
+        if (n < cs.length) { cstOut(cstEl(root, "out"), "확인 " + n + " / " + cs.length + " — 모두 확인해야 step up합니다.", "mid"); return; }
+        i++;
+        check.style.display = "none";
+        cs.forEach(function (x) { x.classList.remove("on"); });
+        draw();
+        cstOut(cstEl(root, "out"), "✅ 흡입법 · 순응도 · 진단 · 동반질환을 확인한 뒤 <b>Step " + (steps[i] === "1" ? "1–2" : steps[i]) + "</b>로 올렸습니다." + (steps[i] === "5" ? " Step 5는 전문적 중증 천식 평가가 필요합니다." : ""), "ok");
+      });
+    });
+    root.querySelector("[data-act=up]").addEventListener("click", function () {
+      if (i >= steps.length - 1) { cstOut(cstEl(root, "out"), "이미 Step 5 — 전문 평가 · LAMA · 생물학제제 등.", "mid"); return; }
+      check.style.display = "";
+      cstOut(cstEl(root, "out"), "증상이 남는다고 바로 약을 올리지 않습니다. <b>먼저 확인할 것 4가지</b>를 탭하세요.", "mid");
+    });
+    root.querySelector("[data-act=down]").addEventListener("click", function () {
+      check.style.display = "none";
+      if (i === 0) { cstOut(cstEl(root, "out"), "가장 낮은 단계입니다 — 성인·청소년에서 <b>ICS 완전 중단</b>은 일반적인 step-down이 아닙니다.", "mid"); return; }
+      i--;
+      draw();
+      cstOut(cstEl(root, "out"), "⬇️ 대개 <b>2–3개월 안정</b> 후 단계적으로 내립니다. 악화 시 대응 계획을 함께 확인합니다.", "ok");
+    });
+    draw();
+    cstOut(cstEl(root, "out"), "현재 <b>Step 1–2</b>. Step up / down을 눌러 보세요.");
+  }
+
+  /* ---------- Viz 17 · Theophylline window ---------- */
+  function initAsmTheo() {
+    var root = document.querySelector("[data-asmtheo]");
+    if (!root) return;
+    var F = {
+      cipro: [24, "<b>Ciprofloxacin</b> — CYP1A2 억제 → theophylline 청소율 ↓ → 농도 ↑."],
+      flu: [30, "<b>Fluvoxamine</b> — 강한 CYP1A2 억제 → 농도 크게 ↑."],
+      quit: [18, "<b>흡연 중단</b> — 담배 연소물질의 CYP1A2 유도가 사라짐 → 같은 용량에서 농도 ↑."],
+      liver: [15, "<b>간기능 저하 · 심부전 · 중증 질환</b> — 청소율 ↓ → 농도 ↑."]
+    };
+    var on = {};
+    function upd(last) {
+      var v = 50;
+      Object.keys(on).forEach(function (k) { if (on[k]) v += F[k][0]; });
+      v = Math.min(v, 93);
+      cstEl(root, "pin").style.left = v + "%";
+      var zone = v < 34 ? "low" : v < 67 ? "ther" : "tox";
+      var head = zone === "tox" ? "⚠️ <b>독성 범위</b> — 오심·구토·떨림·빈맥, 심하면 <b>부정맥·경련</b>. 의료진 연락 · 혈중 농도 확인." : "치료 범위 — 안정 상태에서 유지 중.";
+      cstOut(cstEl(root, "out"), (last ? F[last][1] + "<br>" : "") + head, zone === "tox" ? "bad" : "ok");
+    }
+    root.querySelectorAll("[data-f]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-f");
+        if (k === "reset") {
+          on = {};
+          root.querySelectorAll(".cst__chip[data-f]").forEach(function (x) { x.classList.remove("on"); });
+          upd();
+          return;
+        }
+        on[k] = !on[k];
+        b.classList.toggle("on", on[k]);
+        upd(on[k] ? k : "");
+      });
+    });
+    upd();
+  }
+
+  /* ---------- Viz 18 · Inhaler trainer ---------- */
+  function initAsmInh() {
+    var root = document.querySelector("[data-asminh]");
+    if (!root) return;
+    var D = {
+      pmdi: [["뚜껑 열고 흔들기 (제품별 확인)", "흡입기 <b>밖으로</b> 숨을 끝까지 내쉬기", "입에 물고 들이마시기 <b>시작과 동시에</b> 누르기", "<b>천천히 깊게</b> (3–5초) 들이마시기", "숨 약 10초 참기", "ICS면 입 헹구고 뱉기"],
+        "흔한 오류: 누른 뒤 늦게 들이마심 · 너무 빠른 흡입 → 약이 입·인두에 붙음. 협응이 어려우면 <b>spacer</b>."],
+      dpi: [["제품별 방식으로 장전 (캡슐·회전·덮개)", "흡입기 <b>밖으로</b> 숨 내쉬기 — <b>안으로 내쉬면 습기로 분말이 뭉침</b>", "입에 꽉 물고 <b>빠르고 강하게 깊게</b> 들이마시기", "숨 약 10초 참기", "ICS면 입 헹구고 뱉기"],
+        "흔한 오류: 흡입기 안으로 내쉼 · 흡기력 부족(고령·중증 악화) → 분말이 분산되지 않음. 흡기력이 약하면 기기 변경 상의."],
+      smi: [["카트리지 장착 후 투명 받침을 돌려 장전", "흡입기 밖으로 내쉬기", "입에 물고 <b>천천히 깊게</b> 들이마시며 버튼 누르기", "숨 약 10초 참기"],
+        "흔한 오류: 장전(회전) 생략 · 첫 사용 전 준비 분사 생략. 미스트가 느려 협응 부담이 pMDI보다 적습니다."],
+      neb: [["처방된 약액 넣기", "마우스피스 물기 또는 마스크 밀착", "평상 호흡을 수 분간 반복", "사용 후 부품 세척·건조"],
+        "흔한 오류: 마스크 틈 · 세척 안 함(감염). <b>더 센 약이 아니라 다른 전달 방식</b>입니다."]
+    };
+    function set(k) {
+      cstEl(root, "q").innerHTML = "<ol>" + D[k][0].map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>";
+      cstOut(cstEl(root, "out"), D[k][1], "mid");
+    }
+    cirSeg(root, "data-d", set);
+    set("pmdi");
+  }
+
+  /* ---------- Viz 19 · Deposition ---------- */
+  function initAsmDep() {
+    var root = document.querySelector("[data-asmdep]");
+    if (!root) return;
+    var v = "slow", sp = false;
+    var M = {
+      "slow0": [25, 60, 55, 12, "mid", "<b>천천히 · spacer 없음</b> — 협응이 맞으면 폐 전달이 괜찮지만, 큰 입자는 여전히 입·인두에 많이 붙습니다."],
+      "fast0": [12, 80, 70, 8, "bad", "<b>빠르게 · spacer 없음</b> — 빠른 기류의 큰 입자는 <b>관성 충돌</b>로 인두 뒤벽에 부딪힙니다 → 폐 ↓ · 칸디다증·쉰 목소리 ↑ · 삼킨 양 ↑."],
+      "slow1": [32, 14, 12, 10, "ok", "<b>천천히 + spacer</b> — 입자가 느려지고 큰 입자는 spacer 벽에 남습니다 → 구강 침착 ↓ · 폐 전달 ↑."],
+      "fast1": [20, 26, 22, 10, "mid", "<b>빠르게 + spacer</b> — spacer가 일부 보완하지만 pMDI는 여전히 천천히 깊게."]
+    };
+    function upd() {
+      var d = M[v + (sp ? 1 : 0)];
+      cirBars(root, ["lung", "oro", "sw", "ex"], d);
+      cstOut(cstEl(root, "out"), d[5], d[4]);
+    }
+    cirSeg(root, "data-v", function (k) { v = k; upd(); });
+    var b = root.querySelector("[data-sp]");
+    b.addEventListener("click", function () { sp = !sp; b.classList.toggle("on", sp); upd(); });
+    upd();
+  }
+
+  /* ---------- Viz 21 · ABGA ---------- */
+  function initAsmAbg() {
+    var root = document.querySelector("[data-asmabg]");
+    if (!root) return;
+    var S = [
+      ["빠름 ↑", "↓ (예: 32)", "↑ (알칼리)", "mid", "<b>초기 악화</b> — 저산소·호흡곤란으로 과호흡 → CO₂를 많이 내보내 PaCO₂ ↓ · 호흡성 알칼리증. 예상되는 반응입니다."],
+      ["빠름 ↑↑ · 지침", "정상화 (예: 40)", "정상 범위", "bad", "⚠️ <b>심한 악화</b> — 아직 숨이 찬데 PaCO₂가 \"정상\"으로 올라왔다면 호흡근 피로 · air trapping으로 <b>환기가 따라가지 못하는</b> 신호일 수 있습니다. 정상 = 안전 아님."],
+      ["느려짐 · 얕음", "↑ (예: 55)", "↓ (산증)", "bad", "🚨 <b>호흡부전</b> — CO₂ 저류 · 호흡성 산증 · 의식 저하. 즉각적인 환기 보조가 필요할 수 있습니다."]
+    ];
+    function set(i) {
+      var d = S[i];
+      cstEl(root, "rr").textContent = d[0];
+      cstEl(root, "co2").textContent = d[1];
+      cstEl(root, "ph").textContent = d[2];
+      cstOut(cstEl(root, "out"), d[4], d[3]);
+    }
+    cirSeg(root, "data-s", function (k) { set(+k); });
+    set(0);
+  }
+
+  /* ---------- Viz 22 · Biologics map ---------- */
+  function initAsmBio() {
+    var root = document.querySelector("[data-asmbio]");
+    if (!root) return;
+    var B = {
+      teze: ["tslp", ["th2", "il4", "il5", "ige", "mucus", "eos"], "<b>Tezepelumab</b> — 상피의 alarmin <b>TSLP</b> 차단. 가장 상위에서 막아 여러 하위 경로(IL-4/5/13 · IgE · 호산구)에 넓게 영향. 호산구·감작이 필수가 아닌 적응증 범위."],
+      dupi: ["il4", ["ige", "mucus"], "<b>Dupilumab</b> — <b>IL-4Rα</b> 차단 → IL-4와 IL-13 신호 동시 차단. IgE 생성 · 점액 · FeNO ↓. 아토피피부염 · 비용종에도. 일시적 호산구 증가 가능."],
+      oma: ["ige", [], "<b>Omalizumab</b> — 유리 <b>IgE</b>에 결합해 mast cell FcεRI 장착을 막음. 중증 <b>알레르기성</b> 천식. IgE·체중으로 용량 범위."],
+      mepo: ["il5", ["eos"], "<b>Mepolizumab · Reslizumab</b> — 리간드 <b>IL-5</b> 중화 → 호산구 생성·생존 ↓. 중증 호산구성 천식."],
+      benra: ["il5r", ["eos"], "<b>Benralizumab</b> — <b>IL-5Rα</b>에 결합 → NK세포 <b>ADCC</b>로 호산구를 직접 고갈. 리간드가 아니라 수용체·세포를 겨냥."]
+    };
+    root.querySelectorAll("[data-b]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var d = B[b.getAttribute("data-b")];
+        root.querySelectorAll("[data-b]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        root.querySelectorAll("[data-n]").forEach(function (n) {
+          var k = n.getAttribute("data-n");
+          n.className = k === d[0] ? "is-t" : d[1].indexOf(k) >= 0 ? "is-d" : "is-off";
+        });
+        cstOut(cstEl(root, "out"), d[2], "ok");
+      });
+    });
+  }
+
+  /* ---------- Viz 23 · Ligand vs receptor ---------- */
+  function initAsmLig() {
+    var root = document.querySelector("[data-asmlig]");
+    if (!root) return;
+    var M = {
+      none: ["", "", "", "🟠 호산구", "<b>정상 신호</b> — IL-5가 호산구의 IL-5Rα에 붙어 생성·생존·활성을 돕습니다."],
+      mepo: ["is-x", "", "is-dim", "🟠 호산구 ↓", "<b>Mepolizumab</b> — 항체가 <b>리간드(IL-5)</b>를 붙잡아 수용체에 못 붙게 합니다 → 신호 ↓ → 호산구가 서서히 줄어듭니다."],
+      benra: ["", "is-x", "is-dim", "💥 ADCC → 호산구 고갈", "<b>Benralizumab</b> — 항체가 <b>수용체(IL-5Rα)</b>에 붙고, Fc 부분이 NK세포를 불러 <b>ADCC</b>로 호산구를 직접 제거합니다 → 혈중 호산구가 거의 0으로."]
+    };
+    function set(k) {
+      var d = M[k], l = cstEl(root, "l"), r = cstEl(root, "r"), e = cstEl(root, "e");
+      l.className = d[0]; r.className = d[1]; e.className = d[2];
+      e.textContent = d[3];
+      cstOut(cstEl(root, "out"), d[4], k === "none" ? "" : "ok");
+    }
+    cirSeg(root, "data-m", set);
+    set("none");
+  }
+
+  /* ---------- Viz 25 · Pharmacist Detective ---------- */
+  function initAsmDetect() {
+    var root = document.querySelector("[data-asmdetect]");
+    if (!root) return;
+    cldCardQuiz(root, { ics: "ICS 포함 치료 필요성", tech: "흡입기 사용법", laba: "LABA 단독 금지", bb: "β 차단제 상호작용", theo: "Theophylline 독성" }, " — 약을 더하기 전에 확인할 것을 찾았습니다.", "asm");
+  }
 
   /* =====================================================================
      Core 23 · 알레르기비염  (cst__ 공용 UI · cirSeg/cirBars/cldCardQuiz 재사용 + arh__ 전용)

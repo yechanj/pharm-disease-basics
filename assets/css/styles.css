@@ -4521,3 +4521,155 @@ table.data td.ast-s { color: var(--cov-yes); font-weight: 700; }
   .arh__targets { grid-template-columns: repeat(2, 1fr); }
   .arh__col em { font-size: 7.5px; }
 }
+
+
+/* ===================================================================
+   Core 24 · 천식 (asm__)  — 공용 UI는 Core 15 cst__ 재사용
+   =================================================================== */
+
+/* --- Viz 1 · airway --- */
+.asm__airway { position: relative; width: 150px; height: 150px; margin: 6px auto 12px; border-radius: 50%; background: #f6c9b8; border: 10px solid #e7a08a; display: flex; align-items: center; justify-content: center; }
+.asm__lumen { width: 58%; height: 58%; border-radius: 50%; background: #e8f4fd; border: 2px solid #c97c66; transition: width .45s, height .45s; }
+
+/* --- Viz 2 · radius --- */
+.asm__slider { margin-bottom: 10px; }
+.asm__slider label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.asm__slider label b { color: var(--brand); }
+.asm__slider input[type=range] { width: 100%; accent-color: var(--brand); }
+.asm__ring { width: 130px; height: 130px; margin: 6px auto; border-radius: 50%; background: #f6c9b8; display: flex; align-items: center; justify-content: center; }
+.asm__ring > div { border-radius: 50%; background: #e8f4fd; border: 2px solid #c97c66; transition: width .3s, height .3s; }
+.asm__big { text-align: center; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.asm__big b { font-size: 26px; color: var(--hi); }
+
+/* --- Viz 3 · three reasons --- */
+.asm__cross { display: flex; justify-content: center; margin: 6px 0 10px; }
+.asm__wall { position: relative; width: 150px; height: 150px; border-radius: 50%; background: #f6c9b8; border: 6px solid #e7a08a; display: flex; align-items: center; justify-content: center; transition: background .35s; }
+.asm__wall.is-inf { background: #f19a86; border-color: var(--hi); }
+.asm__hole { width: 90%; height: 90%; border-radius: 50%; background: #e8f4fd; border: 2px solid #c97c66; transition: width .45s, height .45s; }
+.asm__mucus { position: absolute; z-index: 1; top: 40%; left: 42%; width: 26px; height: 18px; border-radius: 50% 60% 45% 55%; background: #d7cf7a; border: 1.5px solid #a89c3a; opacity: 0; transition: opacity .35s; pointer-events: none; }
+
+/* --- Viz 6 · breaths --- */
+.asm__breaths { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 6px 6px 20px; border-radius: 12px; background: var(--surface-2); margin-bottom: 8px; }
+.asm__breaths > div { flex: 1; height: 100%; position: relative; display: flex; align-items: flex-end; }
+.asm__breaths i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--brand); transition: height .4s, background .3s; }
+.asm__breaths i.is-hi { background: var(--hi); }
+.asm__breaths em { position: absolute; bottom: -17px; left: 0; right: 0; text-align: center; font-size: 10px; font-style: normal; color: var(--ink-faint); }
+
+/* --- Viz 8 · spirometry --- */
+.asm__spiro { border-radius: 12px; background: var(--surface-2); padding: 6px; margin-bottom: 8px; }
+.asm__spiro svg, .asm__onset svg { display: block; width: 100%; height: auto; }
+.asm__ax { stroke: var(--line-strong); stroke-width: 1.2; }
+.asm__tx { font-size: 10px; fill: var(--ink-soft); }
+.asm__cn { fill: none; stroke: var(--brand); stroke-width: 2.5; }
+.asm__ca { fill: none; stroke: var(--hi); stroke-width: 2.5; }
+.asm__g { opacity: 0; transition: opacity .3s; }
+.asm__g.on { opacity: 1; }
+.asm__mark { stroke: var(--brand); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.asm__mark--a { stroke: var(--hi); }
+.asm__dn { fill: var(--brand); }
+.asm__da { fill: var(--hi); }
+.asm__spiroval { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.asm__spiroval > div { padding: 8px; border-radius: 10px; border: 1.5px solid var(--brand); background: var(--brand-soft); font-size: 12px; text-align: center; }
+.asm__spiroval > div.is-obs { border-color: var(--hi); background: var(--hi-soft); }
+.asm__spiroval small, .asm__calc small, .asm__abg small { display: block; font-size: 11px; color: var(--ink-soft); }
+
+/* --- Viz 9 · BDR / Viz 21 · ABGA --- */
+.asm__calc, .asm__abg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.asm__abg { grid-template-columns: repeat(3, 1fr); }
+.asm__calc > div, .asm__abg > div { padding: 10px 6px; border-radius: 10px; background: var(--surface-2); border: 1.5px solid var(--line); text-align: center; }
+.asm__calc b, .asm__abg b { font-size: 15px; }
+.asm__abg b { font-size: 13px; }
+
+/* --- Viz 13 · weeks --- */
+.asm__weeks { display: flex; align-items: flex-end; gap: 4px; height: 130px; padding: 18px 6px 20px; border-radius: 12px; background: var(--surface-2); margin-bottom: 8px; }
+.asm__weeks > div { flex: 1; height: 100%; position: relative; display: flex; align-items: flex-end; }
+.asm__weeks i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--mid); transition: height .4s, background .3s; }
+.asm__weeks i.is-hi { background: var(--hi); }
+.asm__weeks i.is-ok { background: var(--ok); }
+.asm__weeks b { position: absolute; top: -16px; left: -4px; right: -4px; text-align: center; font-size: 9.5px; color: var(--ink-soft); }
+.asm__weeks em { position: absolute; bottom: -17px; left: 0; right: 0; text-align: center; font-size: 10px; font-style: normal; color: var(--ink-faint); }
+
+/* --- Viz 14 · onset --- */
+.asm__onset { border-radius: 12px; background: var(--surface-2); padding: 6px; margin-bottom: 6px; }
+.asm__ln { fill: none; stroke-width: 2.5; transition: opacity .3s; }
+.asm__ln.is-sal { stroke: var(--mid); }
+.asm__ln.is-for { stroke: var(--brand); }
+.asm__ln.is-sme { stroke: #9a5fb3; stroke-dasharray: 6 3; }
+.asm__ln.is-off { opacity: 0; }
+.asm__olg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 8px; }
+.asm__olg span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 4px; vertical-align: 3px; border-radius: 2px; }
+.asm__olg .is-sal::before { background: var(--mid); }
+.asm__olg .is-for::before { background: var(--brand); }
+.asm__olg .is-sme::before { background: #9a5fb3; }
+
+/* --- Viz 15 · day --- */
+.asm__day { display: grid; gap: 6px; margin-bottom: 8px; min-height: 60px; }
+.asm__ev { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 13px; }
+.asm__ev b { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.asm__ev.is-ctl { border-color: var(--ok); background: var(--ok-soft); }
+.asm__ev.is-saba { border-color: var(--mid); background: var(--mid-soft); }
+.asm__ev.is-air, .asm__ev.is-mnt { border-color: var(--brand); background: var(--brand-soft); }
+.asm__ev.is-miss { opacity: .55; text-decoration: line-through; border-style: dashed; }
+
+/* --- Viz 16 · ladder --- */
+.asm__ladder { display: grid; grid-template-columns: 62px 1fr 1fr; gap: 5px; margin-bottom: 10px; }
+.asm__ladder > div { padding: 8px 6px; border-radius: 9px; font-size: 11.5px; line-height: 1.4; background: var(--surface-2); border: 1.5px solid var(--line); transition: all .25s; }
+.asm__ladder > .asm__lhead { background: none; border: 0; font-weight: 800; font-size: 12px; text-align: center; padding: 2px; }
+.asm__ladder > .asm__lstep { font-weight: 800; text-align: center; display: flex; align-items: center; justify-content: center; }
+.asm__ladder > div.on { background: var(--brand-soft); border-color: var(--brand); color: var(--ink); font-weight: 700; }
+.asm__ladder > .asm__lstep.on { background: var(--brand); color: #fff; }
+.asm__check { padding: 10px; border-radius: 12px; border: 1.5px dashed var(--mid); background: var(--mid-soft); margin-bottom: 8px; font-size: 13px; }
+
+/* --- Viz 17 · therapeutic window --- */
+.asm__win { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; height: 40px; border-radius: 10px; overflow: visible; margin: 18px 0 12px; font-size: 11.5px; font-weight: 800; }
+.asm__win span { display: flex; align-items: center; justify-content: center; }
+.asm__win .is-low { background: var(--surface-2); color: var(--ink-soft); border-radius: 10px 0 0 10px; }
+.asm__win .is-ther { background: var(--ok-soft); color: var(--ok); }
+.asm__win .is-tox { background: var(--hi-soft); color: var(--hi); border-radius: 0 10px 10px 0; }
+.asm__win i { position: absolute; top: -10px; bottom: -6px; left: 50%; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink); transition: left .4s; }
+.asm__win i::before { content: "▼"; position: absolute; top: -8px; left: -5px; font-size: 10px; font-style: normal; color: var(--ink); }
+
+/* --- Viz 18 · inhaler steps --- */
+.asm__iq ol { margin: 0 0 10px; padding-left: 22px; font-size: 13.5px; line-height: 1.7; }
+
+/* --- Viz 22 · biologics map --- */
+.asm__bio { display: grid; gap: 6px; margin-bottom: 10px; }
+.asm__biorow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.asm__bio div[data-n] { padding: 9px 6px; border-radius: 10px; text-align: center; font-size: 12px; background: #f8eefb; border: 1.5px solid #d6b4e2; color: #6b2f80; transition: all .25s; }
+.asm__bio div[data-n].is-t { background: var(--hi); border-color: var(--hi); color: #fff; }
+.asm__bio div[data-n].is-d { background: var(--hi-soft); border-color: var(--hi); color: var(--hi); }
+.asm__bio div[data-n].is-off { opacity: .4; }
+
+/* --- Viz 23 · ligand vs receptor --- */
+.asm__lig { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin-bottom: 10px; }
+.asm__lig span { padding: 9px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; background: var(--surface-2); border: 1.5px solid var(--line-strong); transition: all .25s; }
+.asm__lig span.is-x { background: var(--hi-soft); border-color: var(--hi); color: var(--hi); text-decoration: line-through; }
+.asm__lig span.is-dim { opacity: .55; }
+
+/* --- Viz 24 · action plan zones --- */
+.asm__zones { display: grid; gap: 6px; margin-bottom: 8px; }
+.asm__zones > div { padding: 10px 12px; border-radius: 12px; border: 1.5px solid; }
+.asm__zones b { font-size: 14px; }
+.asm__zones p { margin: 4px 0 0; font-size: 13px; line-height: 1.55; }
+.asm__zones .is-g { border-color: var(--ok); background: var(--ok-soft); }
+.asm__zones .is-y { border-color: var(--mid); background: var(--mid-soft); }
+.asm__zones .is-r { border-color: var(--hi); background: var(--hi-soft); }
+
+/* --- Viz 25 · card quiz --- */
+.asm__qlist { display: grid; gap: 10px; margin-bottom: 12px; }
+.asm__q { padding: 12px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); transition: border-color .25s, background .25s; }
+.asm__q p { font-size: 13px; margin: 0 0 8px; font-weight: 700; }
+.asm__q.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.asm__q.is-wrong { border-color: var(--hi); background: var(--hi-soft); }
+.asm__opts { display: flex; flex-wrap: wrap; gap: 5px; }
+.asm__opt { flex: 1 1 auto; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 7px 6px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-soft); }
+.asm__opt.is-right { background: var(--ok); border-color: var(--ok); color: #fff; }
+.asm__opt.is-wrong { background: var(--hi); border-color: var(--hi); color: #fff; }
+.asm__fb { font-size: 12.5px; line-height: 1.55; margin-top: 6px; }
+.asm__fb:empty { display: none; }
+
+@media (max-width: 520px) {
+  .asm__ladder { grid-template-columns: 52px 1fr 1fr; }
+  .asm__ladder > div { font-size: 10.5px; }
+  .asm__abg b { font-size: 12px; }
+}

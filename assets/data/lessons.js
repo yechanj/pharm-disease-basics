@@ -230,6 +230,15 @@ window.PHARM_LESSONS = [
     status: "ready"
   },
   {
+    no: 24,
+    category: "core",
+    href: "lessons/core/24.html",
+    title: "천식 (Asthma)",
+    desc: "기도 염증 → 기도 과민성 → 가변적 호기 기류 제한. 평활근 수축 · 부종 · 점액이라는 세 가지 협착 원인과 β₂/M3 스위치, 왜 내쉬기가 어려운가(air trapping · silent chest), 폐기능검사 읽기(FEV₁/FVC · 12% + 200 mL), \"느낌 없는\" ICS가 중심인 이유, SABA 단독·LABA 단독이 안 되는 이유와 AIR · MART, formoterol vs salmeterol, 흡입기 사용법과 폐 침착, 급성 악화와 PaCO₂, 생물학제제까지.",
+    tags: ["기도 과민성", "FEV₁/FVC · BDR", "ICS 중심 · SABA 단독 X", "AIR · MART", "흡입기 · 생물학제제"],
+    status: "ready"
+  },
+  {
     no: 7,
     category: "everyday",
     href: "lessons/everyday/07.html",
